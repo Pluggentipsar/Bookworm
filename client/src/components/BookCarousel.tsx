@@ -133,7 +133,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
 
       {/* Book Info Overlay */}
       {currentBook && (
-        <div className="absolute -bottom-16 left-1/2 transform -translate-x-1/2 glassmorphism rounded-lg p-6 w-80 animate-fade-in" data-testid="carousel-info">
+        <div className="mt-8 mx-auto glassmorphism rounded-lg p-6 w-80 animate-fade-in" data-testid="carousel-info">
           <h3 className="text-xl font-semibold mb-2" data-testid="book-title">{currentBook.title}</h3>
           <p className="text-text-secondary mb-3" data-testid="book-author">Av {currentBook.author}</p>
           
@@ -153,7 +153,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
       )}
 
       {/* Carousel Indicators */}
-      <div className="flex justify-center mt-16 space-x-2" data-testid="carousel-indicators">
+      <div className="flex justify-center mt-8 space-x-2" data-testid="carousel-indicators">
         {books.map((_, index) => (
           <button
             key={index}

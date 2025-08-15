@@ -8,9 +8,9 @@ export default function Home() {
   });
 
   return (
-    <main className="pt-20" data-testid="home-page">
+    <main className="pt-24 pb-12" data-testid="home-page">
       {/* Hero Section with Carousel */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-dark via-dark-elevated to-dark opacity-90"></div>
         
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

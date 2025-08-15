@@ -131,7 +131,7 @@ export default function Admin() {
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
         reviewsToPrint = allReviews.filter(review => 
-          new Date(review.createdAt) >= thirtyDaysAgo
+          new Date(review.createdAt || 0) >= thirtyDaysAgo
         );
         break;
       default:
@@ -294,7 +294,7 @@ export default function Admin() {
                             <StarRating rating={review.rating} readonly size="sm" />
                           </TableCell>
                           <TableCell className="text-text-secondary">
-                            {new Date(review.createdAt).toLocaleDateString('sv-SE')}
+                            {new Date(review.createdAt || 0).toLocaleDateString('sv-SE')}
                           </TableCell>
                           <TableCell>
                             <div className="flex space-x-2">
@@ -355,7 +355,7 @@ export default function Admin() {
                     </div>
                     
                     <Button
-                      onClick={() => handleToggleFeatured(review.id, review.isFeatured)}
+                      onClick={() => handleToggleFeatured(review.id, review.isFeatured || false)}
                       variant={review.isFeatured ? "default" : "outline"}
                       className={review.isFeatured ? "bg-accent-gold text-dark hover:bg-accent-gold/90" : ""}
                       data-testid={`toggle-featured-${review.id}`}

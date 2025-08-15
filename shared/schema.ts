@@ -12,9 +12,9 @@ export const bookReviews = pgTable("book_reviews", {
   reviewText: text("review_text"),
   coverImagePath: text("cover_image_path"),
   googleBooksId: text("google_books_id"),
-  isApproved: boolean("is_approved").default(false),
-  isFeatured: boolean("is_featured").default(false),
-  createdAt: timestamp("created_at").default(sql`now()`),
+  isApproved: boolean("is_approved").default(false).notNull(),
+  isFeatured: boolean("is_featured").default(false).notNull(),
+  createdAt: timestamp("created_at").default(sql`now()`).notNull(),
 });
 
 export const insertBookReviewSchema = createInsertSchema(bookReviews).omit({

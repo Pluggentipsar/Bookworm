@@ -27,7 +27,7 @@ export default function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-dark text-text-primary">
       {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 glassmorphism" data-testid="main-navigation">
+      <nav className="fixed top-0 w-full z-50 glassmorphism border-b border-gray-800/50" data-testid="main-navigation">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             {/* Logo */}
@@ -40,15 +40,15 @@ export default function Layout({ children }: LayoutProps) {
             <div className="hidden md:flex items-center space-x-8">
               {navigation.map((item) => (
                 <Link key={item.href} href={item.href}>
-                  <a
+                  <span
                     className={cn(
-                      "hover:text-accent-gold transition-colors duration-300",
+                      "hover:text-accent-gold transition-colors duration-300 cursor-pointer",
                       isActive(item.href) && "text-accent-gold"
                     )}
                     data-testid={item.testId}
                   >
                     {item.name}
-                  </a>
+                  </span>
                 </Link>
               ))}
             </div>
@@ -71,16 +71,16 @@ export default function Layout({ children }: LayoutProps) {
               <div className="flex flex-col space-y-4">
                 {navigation.map((item) => (
                   <Link key={item.href} href={item.href}>
-                    <a
+                    <span
                       className={cn(
-                        "block px-4 py-2 text-base hover:text-accent-gold transition-colors duration-300",
+                        "block px-4 py-2 text-base hover:text-accent-gold transition-colors duration-300 cursor-pointer",
                         isActive(item.href) && "text-accent-gold"
                       )}
                       onClick={() => setIsMobileMenuOpen(false)}
                       data-testid={`mobile-${item.testId}`}
                     >
                       {item.name}
-                    </a>
+                    </span>
                   </Link>
                 ))}
               </div>

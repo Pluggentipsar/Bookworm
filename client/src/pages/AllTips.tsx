@@ -38,7 +38,7 @@ export default function AllTips() {
         return a.title.localeCompare(b.title);
       case 'newest':
       default:
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
     }
   });
 
