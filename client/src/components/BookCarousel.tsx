@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type BookReview } from "@shared/schema";
@@ -11,32 +11,50 @@ interface BookCarouselProps {
 export default function BookCarousel({ books }: BookCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [previousIndex, setPreviousIndex] = useState(-1);
 
   useEffect(() => {
-    if (!isAutoPlaying || books.length <= 1) return;
+    if (!isAutoPlaying || books.length <= 1 || isTransitioning) return;
 
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % books.length);
+      setCurrentIndex((prev) => {
+        const newIndex = (prev + 1) % books.length;
+        setPreviousIndex(prev);
+        setIsTransitioning(true);
+        setTimeout(() => setIsTransitioning(false), 1200);
+        return newIndex;
+      });
     }, 7000); // 7 seconds to read the text
 
     return () => clearInterval(interval);
-  }, [books.length, isAutoPlaying]);
+  }, [books.length, isAutoPlaying, isTransitioning]);
 
-  const goToSlide = (index: number) => {
+  const goToSlide = useCallback((index: number) => {
+    if (index === currentIndex || isTransitioning) return;
+    
+    setIsTransitioning(true);
+    setPreviousIndex(currentIndex);
     setCurrentIndex(index);
     setIsAutoPlaying(false);
-    setTimeout(() => setIsAutoPlaying(true), 15000); // Longer pause when manually clicked
-  };
+    
+    setTimeout(() => {
+      setIsTransitioning(false);
+      setIsAutoPlaying(true);
+    }, 1200); // Match animation duration
+  }, [currentIndex, isTransitioning]);
 
-  const goToPrevious = () => {
-    setCurrentIndex((prev) => (prev - 1 + books.length) % books.length);
-    setIsAutoPlaying(false);
-  };
+  const goToPrevious = useCallback(() => {
+    if (isTransitioning) return;
+    const newIndex = (currentIndex - 1 + books.length) % books.length;
+    goToSlide(newIndex);
+  }, [currentIndex, isTransitioning, books.length, goToSlide]);
 
-  const goToNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % books.length);
-    setIsAutoPlaying(false);
-  };
+  const goToNext = useCallback(() => {
+    if (isTransitioning) return;
+    const newIndex = (currentIndex + 1) % books.length;
+    goToSlide(newIndex);
+  }, [currentIndex, isTransitioning, books.length, goToSlide]);
 
   if (books.length === 0) {
     return (
@@ -78,35 +96,55 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         {/* Navigation Button - Previous */}
         <button
           onClick={goToPrevious}
-          className="absolute left-4 z-20 p-3 rounded-full bg-black/50 hover:bg-black/70 transition-colors"
+          disabled={isTransitioning}
+          className={cn(
+            "absolute left-4 z-40 p-3 rounded-full transition-all duration-300",
+            "bg-black/60 hover:bg-black/80 backdrop-blur-sm",
+            "hover:scale-110 active:scale-95",
+            "disabled:opacity-50 disabled:cursor-not-allowed"
+          )}
           data-testid="carousel-prev"
         >
           <ChevronLeft className="w-6 h-6 text-white" />
         </button>
 
         {/* Books Display */}
-        <div className="flex items-center justify-center space-x-8 perspective-1000">
+        <div className="flex items-center justify-center space-x-6 perspective-1000 overflow-hidden" style={{ height: '450px' }}>
           {getVisibleBooks().map(({ book, index, position }) => {
             const isActive = position === 0;
-            const scale = isActive ? 1.15 : position === -1 || position === 1 ? 0.9 : 0.75;
-            const opacity = isActive ? 1 : position === -1 || position === 1 ? 0.85 : 0.6;
-            const zIndex = isActive ? 20 : 10 - Math.abs(position);
-            const rotateY = isActive ? 0 : position * 8; // Slight 3D rotation
-            const translateX = position * 25;
-            const translateY = isActive ? -10 : Math.abs(position) * 5; // Lift the active book
+            const wasActive = index === previousIndex;
+            const scale = isActive ? 1.2 : position === -1 || position === 1 ? 0.85 : 0.7;
+            const opacity = isActive ? 1 : position === -1 || position === 1 ? 0.8 : 0.5;
+            const zIndex = isActive ? 30 : 20 - Math.abs(position);
+            const rotateY = isActive ? 0 : position * 12;
+            const translateX = position * 30;
+            const translateY = isActive ? -15 : Math.abs(position) * 8;
+            const translateZ = isActive ? 0 : -Math.abs(position) * 40;
+            
+            // Determine animation class
+            let animationClass = '';
+            if (isTransitioning) {
+              if (isActive && !wasActive) {
+                animationClass = 'entering';
+              } else if (wasActive && !isActive) {
+                animationClass = 'exiting';
+              }
+            }
             
             return (
               <div
                 key={`${book.id}-${position}`}
                 className={cn(
-                  "cursor-pointer carousel-book relative",
-                  isActive && "active"
+                  "cursor-pointer carousel-book relative transform-gpu",
+                  isActive && "active",
+                  animationClass
                 )}
                 style={{
-                  transform: `scale(${scale}) translateX(${translateX}px) translateY(${translateY}px) rotateY(${rotateY}deg)`,
+                  transform: `scale(${scale}) translateX(${translateX}px) translateY(${translateY}px) translateZ(${translateZ}px) rotateY(${rotateY}deg)`,
                   opacity,
                   zIndex,
-                  transition: 'all 0.8s cubic-bezier(0.4, 0.0, 0.2, 1)'
+                  filter: isActive ? 'none' : 'grayscale(100%) brightness(0.5) blur(2px)',
+                  transition: animationClass ? 'none' : 'all 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
                 }}
                 onClick={() => goToSlide(index)}
                 data-testid={`carousel-book-${index}`}
@@ -117,15 +155,21 @@ export default function BookCarousel({ books }: BookCarouselProps) {
                       src={book.coverImagePath}
                       alt={`Omslag för ${book.title}`}
                       className={cn(
-                        "w-64 h-96 object-cover rounded-lg transition-all duration-300",
+                        "w-64 h-96 object-cover rounded-xl transition-all duration-500 shadow-2xl",
                         isActive ? "book-cover-shadow-active" : "book-cover-shadow"
                       )}
+                      style={{
+                        borderRadius: '12px',
+                        border: isActive ? '2px solid rgba(255, 215, 0, 0.5)' : 'none'
+                      }}
                     />
                   ) : (
                     <div className={cn(
-                      "w-64 h-96 bg-dark-surface rounded-lg flex items-center justify-center transition-all duration-300",
+                      "w-64 h-96 bg-dark-surface rounded-xl flex items-center justify-center transition-all duration-500 shadow-2xl",
                       isActive ? "book-cover-shadow-active" : "book-cover-shadow"
-                    )}>
+                    )} style={{
+                      border: isActive ? '2px solid rgba(255, 215, 0, 0.5)' : 'none'
+                    }}>
                       <div className="text-center p-4">
                         <h4 className="font-semibold text-sm mb-2">{book.title}</h4>
                         <p className="text-text-secondary text-xs">{book.author}</p>
@@ -133,9 +177,14 @@ export default function BookCarousel({ books }: BookCarouselProps) {
                     </div>
                   )}
                   
-                  {/* Glow effect for active book */}
+                  {/* Enhanced glow effects for active book */}
                   {isActive && (
-                    <div className="absolute inset-0 rounded-lg bg-gradient-to-t from-accent-gold/20 to-transparent opacity-50 pointer-events-none animate-pulse-subtle" />
+                    <>
+                      <div className="absolute inset-0 rounded-xl bg-gradient-to-t from-accent-gold/30 via-transparent to-accent-gold/10 opacity-60 pointer-events-none animate-pulse-subtle" />
+                      <div className="absolute -inset-2 rounded-xl bg-gradient-to-r from-transparent via-accent-gold/20 to-transparent opacity-40 pointer-events-none blur-sm" style={{
+                        animation: 'floatEffect 4s ease-in-out infinite'
+                      }} />
+                    </>
                   )}
                 </div>
               </div>
@@ -146,7 +195,13 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         {/* Navigation Button - Next */}
         <button
           onClick={goToNext}
-          className="absolute right-4 z-20 p-3 rounded-full bg-black/50 hover:bg-black/70 transition-colors"
+          disabled={isTransitioning}
+          className={cn(
+            "absolute right-4 z-40 p-3 rounded-full transition-all duration-300",
+            "bg-black/60 hover:bg-black/80 backdrop-blur-sm",
+            "hover:scale-110 active:scale-95",
+            "disabled:opacity-50 disabled:cursor-not-allowed"
+          )}
           data-testid="carousel-next"
         >
           <ChevronRight className="w-6 h-6 text-white" />
@@ -155,21 +210,35 @@ export default function BookCarousel({ books }: BookCarouselProps) {
 
       {/* Active Book Info */}
       {currentBook && (
-        <div className="mt-12 text-center max-w-2xl mx-auto animate-fade-in" data-testid="carousel-info">
-          <h3 className="text-2xl font-bold text-white mb-2">{currentBook.title}</h3>
-          <p className="text-lg text-gray-300 mb-4">av {currentBook.author}</p>
+        <div 
+          className={cn(
+            "mt-12 text-center max-w-2xl mx-auto transition-all duration-1000",
+            "transform",
+            isTransitioning ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"
+          )} 
+          data-testid="carousel-info"
+          key={currentBook.id}
+        >
+          <h3 className="text-3xl font-bold text-white mb-3 transition-all duration-500">
+            {currentBook.title}
+          </h3>
+          <p className="text-xl text-gray-300 mb-6 transition-all duration-500">
+            av {currentBook.author}
+          </p>
           
-          <div className="mb-6">
+          <div className="mb-8 transform transition-all duration-700 delay-100">
             <StarRating rating={currentBook.rating} readonly size="lg" className="justify-center" />
           </div>
           
           {currentBook.reviewText && (
-            <p className="text-lg text-gray-200 leading-relaxed mb-6 italic" data-testid="book-review">
+            <p className="text-lg text-gray-200 leading-relaxed mb-8 italic transition-all duration-500 delay-200" data-testid="book-review">
               "{currentBook.reviewText}"
             </p>
           )}
           
-          <p className="text-gray-400" data-testid="book-reviewer">- {currentBook.reviewerName}</p>
+          <p className="text-gray-400 transition-all duration-500 delay-300" data-testid="book-reviewer">
+            - {currentBook.reviewerName}
+          </p>
         </div>
       )}
 
