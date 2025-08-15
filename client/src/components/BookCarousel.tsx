@@ -98,7 +98,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
           onClick={goToPrevious}
           disabled={isTransitioning}
           className={cn(
-            "absolute left-4 z-40 p-3 rounded-full transition-all duration-300",
+            "absolute left-4 z-[60] p-3 rounded-full transition-all duration-300",
             "bg-black/60 hover:bg-black/80 backdrop-blur-sm",
             "hover:scale-110 active:scale-95",
             "disabled:opacity-50 disabled:cursor-not-allowed"
@@ -109,13 +109,13 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         </button>
 
         {/* Books Display */}
-        <div className="flex items-center justify-center space-x-6 perspective-1000 overflow-hidden" style={{ height: '450px' }}>
+        <div className="flex items-center justify-center space-x-6 perspective-1000 overflow-hidden relative z-50" style={{ height: '450px' }}>
           {getVisibleBooks().map(({ book, index, position }) => {
             const isActive = position === 0;
             const wasActive = index === previousIndex;
             const scale = isActive ? 1.2 : position === -1 || position === 1 ? 0.85 : 0.7;
             const opacity = isActive ? 1 : position === -1 || position === 1 ? 0.8 : 0.5;
-            const zIndex = isActive ? 30 : 20 - Math.abs(position);
+            const zIndex = isActive ? 100 : 50 - Math.abs(position);
             const rotateY = isActive ? 0 : position * 12;
             const translateX = position * 30;
             const translateY = isActive ? -15 : Math.abs(position) * 8;
@@ -197,7 +197,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
           onClick={goToNext}
           disabled={isTransitioning}
           className={cn(
-            "absolute right-4 z-40 p-3 rounded-full transition-all duration-300",
+            "absolute right-4 z-[60] p-3 rounded-full transition-all duration-300",
             "bg-black/60 hover:bg-black/80 backdrop-blur-sm",
             "hover:scale-110 active:scale-95",
             "disabled:opacity-50 disabled:cursor-not-allowed"

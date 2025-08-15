@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <main className="pt-16 pb-12 bg-black min-h-screen" data-testid="home-page">
       {/* Hero Section */}
-      <section className="relative py-12">
+      <section className="relative py-12 z-10">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <h1 className="text-4xl md:text-6xl font-bold mb-4 text-white" data-testid="hero-title">
             Upptäck din nästa 
@@ -23,7 +23,7 @@ export default function Home() {
       </section>
       
       {/* Carousel Section */}
-      <section className="relative py-8">
+      <section className="relative py-8 z-20">
         <div className="max-w-7xl mx-auto">
           {/* Carousel */}
           {isLoading ? (
