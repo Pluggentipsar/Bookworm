@@ -9,8 +9,21 @@ export default function Home() {
 
   return (
     <main className="pt-16 pb-12 bg-black min-h-screen" data-testid="home-page">
+      {/* Hero Section */}
+      <section className="relative py-12">
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-white" data-testid="hero-title">
+            Upptäck din nästa 
+            <span className="text-accent-gold"> favorit</span>
+          </h1>
+          <p className="text-xl text-gray-300 mb-12 max-w-2xl mx-auto" data-testid="hero-subtitle">
+            Utforska boktips från våra elever och hitta din nästa spännande läsupplevelse
+          </p>
+        </div>
+      </section>
+      
       {/* Carousel Section */}
-      <section className="relative py-16">
+      <section className="relative py-8">
         <div className="max-w-7xl mx-auto">
           {/* Carousel */}
           {isLoading ? (

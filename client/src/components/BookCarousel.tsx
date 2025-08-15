@@ -17,7 +17,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
 
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % books.length);
-    }, 5000);
+    }, 7000); // 7 seconds to read the text
 
     return () => clearInterval(interval);
   }, [books.length, isAutoPlaying]);
@@ -25,7 +25,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
   const goToSlide = (index: number) => {
     setCurrentIndex(index);
     setIsAutoPlaying(false);
-    setTimeout(() => setIsAutoPlaying(true), 10000);
+    setTimeout(() => setIsAutoPlaying(true), 15000); // Longer pause when manually clicked
   };
 
   const goToPrevious = () => {
@@ -56,37 +56,54 @@ export default function BookCarousel({ books }: BookCarouselProps) {
 
   const currentBook = books[currentIndex];
 
+  // Calculate visible books with positions
+  const getVisibleBooks = () => {
+    const visibleBooks = [];
+    const totalBooks = books.length;
+    
+    // Show 5 books at a time (2 left, 1 center, 2 right)
+    for (let i = -2; i <= 2; i++) {
+      const index = (currentIndex + i + totalBooks) % totalBooks;
+      const position = i;
+      visibleBooks.push({ book: books[index], index, position });
+    }
+    
+    return visibleBooks;
+  };
+
   return (
     <div className="relative max-w-7xl mx-auto px-4" data-testid="book-carousel">
       {/* Main Carousel */}
-      <div className="flex items-center justify-center min-h-[500px] relative">
+      <div className="flex items-center justify-center min-h-[500px] relative overflow-hidden">
         {/* Navigation Button - Previous */}
         <button
           onClick={goToPrevious}
-          className="absolute left-4 z-10 p-3 rounded-full bg-black/50 hover:bg-black/70 transition-colors"
+          className="absolute left-4 z-20 p-3 rounded-full bg-black/50 hover:bg-black/70 transition-colors"
           data-testid="carousel-prev"
         >
           <ChevronLeft className="w-6 h-6 text-white" />
         </button>
 
         {/* Books Display */}
-        <div className="flex items-center justify-center space-x-8">
-          {books.map((book, index) => {
-            const isActive = index === currentIndex;
-            const isAdjacent = Math.abs(index - currentIndex) === 1 || 
-                              (currentIndex === 0 && index === books.length - 1) ||
-                              (currentIndex === books.length - 1 && index === 0);
-            
-            // Only show active book and adjacent books
-            if (!isActive && !isAdjacent) return null;
+        <div className="flex items-center justify-center space-x-6">
+          {getVisibleBooks().map(({ book, index, position }) => {
+            const isActive = position === 0;
+            const scale = isActive ? 1.1 : position === -1 || position === 1 ? 0.85 : 0.7;
+            const opacity = isActive ? 1 : position === -1 || position === 1 ? 0.8 : 0.5;
+            const zIndex = isActive ? 10 : 5 - Math.abs(position);
             
             return (
               <div
-                key={book.id}
+                key={`${book.id}-${position}`}
                 className={cn(
-                  "transition-all duration-500 cursor-pointer",
-                  isActive ? "carousel-book active transform scale-110 z-10" : "carousel-book transform scale-75 opacity-70"
+                  "transition-all duration-700 cursor-pointer carousel-book",
+                  isActive && "active"
                 )}
+                style={{
+                  transform: `scale(${scale}) translateX(${position * 20}px)`,
+                  opacity,
+                  zIndex
+                }}
                 onClick={() => goToSlide(index)}
                 data-testid={`carousel-book-${index}`}
               >
@@ -94,18 +111,10 @@ export default function BookCarousel({ books }: BookCarouselProps) {
                   <img
                     src={book.coverImagePath}
                     alt={`Omslag för ${book.title}`}
-                    className={cn(
-                      "object-cover rounded-lg book-cover-shadow",
-                      isActive ? "w-64 h-96" : "w-48 h-72"
-                    )}
+                    className="w-64 h-96 object-cover rounded-lg book-cover-shadow"
                   />
                 ) : (
-                  <div 
-                    className={cn(
-                      "bg-dark-surface rounded-lg book-cover-shadow flex items-center justify-center",
-                      isActive ? "w-64 h-96" : "w-48 h-72"
-                    )}
-                  >
+                  <div className="w-64 h-96 bg-dark-surface rounded-lg book-cover-shadow flex items-center justify-center">
                     <div className="text-center p-4">
                       <h4 className="font-semibold text-sm mb-2">{book.title}</h4>
                       <p className="text-text-secondary text-xs">{book.author}</p>
@@ -120,7 +129,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         {/* Navigation Button - Next */}
         <button
           onClick={goToNext}
-          className="absolute right-4 z-10 p-3 rounded-full bg-black/50 hover:bg-black/70 transition-colors"
+          className="absolute right-4 z-20 p-3 rounded-full bg-black/50 hover:bg-black/70 transition-colors"
           data-testid="carousel-next"
         >
           <ChevronRight className="w-6 h-6 text-white" />
