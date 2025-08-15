@@ -57,65 +57,61 @@ export default function BookCarousel({ books }: BookCarouselProps) {
   const currentBook = books[currentIndex];
 
   return (
-    <div className="relative max-w-6xl mx-auto" data-testid="book-carousel">
-      {/* Carousel Container */}
-      <div className="flex justify-center items-center py-8 space-x-4 md:space-x-8">
+    <div className="relative max-w-7xl mx-auto px-4" data-testid="book-carousel">
+      {/* Main Carousel */}
+      <div className="flex items-center justify-center min-h-[500px] relative">
         {/* Navigation Button - Previous */}
         <button
           onClick={goToPrevious}
-          className="absolute left-0 z-10 p-2 rounded-full bg-dark-surface/80 hover:bg-dark-surface transition-colors"
+          className="absolute left-4 z-10 p-3 rounded-full bg-black/50 hover:bg-black/70 transition-colors"
           data-testid="carousel-prev"
         >
-          <ChevronLeft className="w-6 h-6 text-text-primary" />
+          <ChevronLeft className="w-6 h-6 text-white" />
         </button>
 
         {/* Books Display */}
-        <div className="flex justify-center items-end space-x-4 md:space-x-6">
+        <div className="flex items-center justify-center space-x-8">
           {books.map((book, index) => {
-            const position = getBookPosition(index);
             const isActive = index === currentIndex;
+            const isAdjacent = Math.abs(index - currentIndex) === 1 || 
+                              (currentIndex === 0 && index === books.length - 1) ||
+                              (currentIndex === books.length - 1 && index === 0);
+            
+            // Only show active book and adjacent books
+            if (!isActive && !isAdjacent) return null;
             
             return (
               <div
                 key={book.id}
                 className={cn(
-                  "carousel-book transition-all duration-500 cursor-pointer",
-                  position === 'center' && "active transform scale-110 z-10",
-                  position === 'adjacent' && "transform scale-90",
-                  position === 'far' && "transform scale-75 hidden md:block",
-                  !isActive && "opacity-60"
+                  "transition-all duration-500 cursor-pointer",
+                  isActive ? "carousel-book active transform scale-110 z-10" : "carousel-book transform scale-75 opacity-70"
                 )}
                 onClick={() => goToSlide(index)}
                 data-testid={`carousel-book-${index}`}
               >
-                <div className="relative">
-                  {book.coverImagePath ? (
-                    <img
-                      src={book.coverImagePath}
-                      alt={`Omslag för ${book.title}`}
-                      className={cn(
-                        "object-cover rounded-lg book-cover-shadow",
-                        position === 'center' && "w-64 h-96",
-                        position === 'adjacent' && "w-52 h-78",
-                        position === 'far' && "w-48 h-72"
-                      )}
-                    />
-                  ) : (
-                    <div 
-                      className={cn(
-                        "bg-dark-surface rounded-lg book-cover-shadow flex items-center justify-center",
-                        position === 'center' && "w-64 h-96",
-                        position === 'adjacent' && "w-52 h-78", 
-                        position === 'far' && "w-48 h-72"
-                      )}
-                    >
-                      <div className="text-center p-4">
-                        <h4 className="font-semibold text-sm mb-2">{book.title}</h4>
-                        <p className="text-text-secondary text-xs">{book.author}</p>
-                      </div>
+                {book.coverImagePath ? (
+                  <img
+                    src={book.coverImagePath}
+                    alt={`Omslag för ${book.title}`}
+                    className={cn(
+                      "object-cover rounded-lg book-cover-shadow",
+                      isActive ? "w-64 h-96" : "w-48 h-72"
+                    )}
+                  />
+                ) : (
+                  <div 
+                    className={cn(
+                      "bg-dark-surface rounded-lg book-cover-shadow flex items-center justify-center",
+                      isActive ? "w-64 h-96" : "w-48 h-72"
+                    )}
+                  >
+                    <div className="text-center p-4">
+                      <h4 className="font-semibold text-sm mb-2">{book.title}</h4>
+                      <p className="text-text-secondary text-xs">{book.author}</p>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -124,31 +120,27 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         {/* Navigation Button - Next */}
         <button
           onClick={goToNext}
-          className="absolute right-0 z-10 p-2 rounded-full bg-dark-surface/80 hover:bg-dark-surface transition-colors"
+          className="absolute right-4 z-10 p-3 rounded-full bg-black/50 hover:bg-black/70 transition-colors"
           data-testid="carousel-next"
         >
-          <ChevronRight className="w-6 h-6 text-text-primary" />
+          <ChevronRight className="w-6 h-6 text-white" />
         </button>
       </div>
 
-      {/* Book Info Overlay */}
+      {/* Active Book Info */}
       {currentBook && (
-        <div className="mt-8 mx-auto glassmorphism rounded-lg p-6 w-80 animate-fade-in" data-testid="carousel-info">
-          <h3 className="text-xl font-semibold mb-2" data-testid="book-title">{currentBook.title}</h3>
-          <p className="text-text-secondary mb-3" data-testid="book-author">Av {currentBook.author}</p>
-          
-          <div className="mb-3">
-            <StarRating rating={currentBook.rating} readonly size="md" />
+        <div className="mt-8 text-center max-w-2xl mx-auto" data-testid="carousel-info">
+          <div className="mb-4">
+            <StarRating rating={currentBook.rating} readonly size="lg" className="justify-center" />
           </div>
           
           {currentBook.reviewText && (
-            <p className="text-sm text-text-secondary mb-2" data-testid="book-review">
-              "{currentBook.reviewText.length > 80 
-                ? `${currentBook.reviewText.substring(0, 80)}...` 
-                : currentBook.reviewText}"
+            <p className="text-lg text-text-secondary leading-relaxed mb-4" data-testid="book-review">
+              "{currentBook.reviewText}"
             </p>
           )}
-          <p className="text-xs text-text-muted" data-testid="book-reviewer">- {currentBook.reviewerName}</p>
+          
+          <p className="text-text-muted" data-testid="book-reviewer">- {currentBook.reviewerName}</p>
         </div>
       )}
 

@@ -8,22 +8,10 @@ export default function Home() {
   });
 
   return (
-    <main className="pt-24 pb-12" data-testid="home-page">
-      {/* Hero Section with Carousel */}
-      <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-dark via-dark-elevated to-dark opacity-90"></div>
-        
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16 animate-fade-in">
-            <h2 className="text-4xl md:text-6xl font-bold mb-6" data-testid="hero-title">
-              Upptäck din nästa 
-              <span className="text-accent-gold"> favorit</span>
-            </h2>
-            <p className="text-xl text-text-secondary max-w-2xl mx-auto" data-testid="hero-subtitle">
-              Utforska boktips från våra elever och hitta din nästa spännande läsupplevelse
-            </p>
-          </div>
-
+    <main className="pt-16 pb-12 bg-black min-h-screen" data-testid="home-page">
+      {/* Carousel Section */}
+      <section className="relative py-16">
+        <div className="max-w-7xl mx-auto">
           {/* Carousel */}
           {isLoading ? (
             <div className="flex justify-center items-center py-20" data-testid="carousel-loading">

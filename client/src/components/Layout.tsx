@@ -31,26 +31,34 @@ export default function Layout({ children }: LayoutProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             {/* Logo */}
-            <Link href="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity" data-testid="logo-link">
-              <BookOpen className="text-accent-gold text-2xl" />
-              <h1 className="text-xl font-bold">TTC:s Boktips</h1>
+            <Link href="/" className="hover:opacity-80 transition-opacity" data-testid="logo-link">
+              <h1 className="text-xl font-bold text-white">TTC-boktips</h1>
             </Link>
             
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-8">
-              {navigation.map((item) => (
-                <Link key={item.href} href={item.href}>
-                  <span
-                    className={cn(
-                      "hover:text-accent-gold transition-colors duration-300 cursor-pointer",
-                      isActive(item.href) && "text-accent-gold"
-                    )}
-                    data-testid={item.testId}
-                  >
-                    {item.name}
-                  </span>
-                </Link>
-              ))}
+              <Link href="/submit-review">
+                <span
+                  className={cn(
+                    "hover:text-accent-gold transition-colors duration-300 cursor-pointer text-white",
+                    isActive("/submit-review") && "text-accent-gold"
+                  )}
+                  data-testid="nav-submit"
+                >
+                  Lämna boktips
+                </span>
+              </Link>
+              <Link href="/admin">
+                <span
+                  className={cn(
+                    "hover:text-accent-gold transition-colors duration-300 cursor-pointer text-white",
+                    isActive("/admin") && "text-accent-gold"
+                  )}
+                  data-testid="nav-admin"
+                >
+                  Admin
+                </span>
+              </Link>
             </div>
             
             {/* Mobile Menu Button */}
@@ -69,20 +77,30 @@ export default function Layout({ children }: LayoutProps) {
           {isMobileMenuOpen && (
             <div className="md:hidden border-t border-gray-800 py-4" data-testid="mobile-navigation">
               <div className="flex flex-col space-y-4">
-                {navigation.map((item) => (
-                  <Link key={item.href} href={item.href}>
-                    <span
-                      className={cn(
-                        "block px-4 py-2 text-base hover:text-accent-gold transition-colors duration-300 cursor-pointer",
-                        isActive(item.href) && "text-accent-gold"
-                      )}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      data-testid={`mobile-${item.testId}`}
-                    >
-                      {item.name}
-                    </span>
-                  </Link>
-                ))}
+                <Link href="/submit-review">
+                  <span
+                    className={cn(
+                      "block px-4 py-2 text-base hover:text-accent-gold transition-colors duration-300 cursor-pointer text-white",
+                      isActive("/submit-review") && "text-accent-gold"
+                    )}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    data-testid="mobile-nav-submit"
+                  >
+                    Lämna boktips
+                  </span>
+                </Link>
+                <Link href="/admin">
+                  <span
+                    className={cn(
+                      "block px-4 py-2 text-base hover:text-accent-gold transition-colors duration-300 cursor-pointer text-white",
+                      isActive("/admin") && "text-accent-gold"
+                    )}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    data-testid="mobile-nav-admin"
+                  >
+                    Admin
+                  </span>
+                </Link>
               </div>
             </div>
           )}
