@@ -37,6 +37,17 @@ export default function Layout({ children }: LayoutProps) {
             
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-8">
+              <Link href="/all-tips">
+                <span
+                  className={cn(
+                    "hover:text-accent-gold transition-colors duration-300 cursor-pointer text-white",
+                    isActive("/all-tips") && "text-accent-gold"
+                  )}
+                  data-testid="nav-all-tips"
+                >
+                  Alla boktips
+                </span>
+              </Link>
               <Link href="/submit-review">
                 <span
                   className={cn(
@@ -77,6 +88,18 @@ export default function Layout({ children }: LayoutProps) {
           {isMobileMenuOpen && (
             <div className="md:hidden border-t border-gray-800 py-4" data-testid="mobile-navigation">
               <div className="flex flex-col space-y-4">
+                <Link href="/all-tips">
+                  <span
+                    className={cn(
+                      "block px-4 py-2 text-base hover:text-accent-gold transition-colors duration-300 cursor-pointer text-white",
+                      isActive("/all-tips") && "text-accent-gold"
+                    )}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    data-testid="mobile-nav-all-tips"
+                  >
+                    Alla boktips
+                  </span>
+                </Link>
                 <Link href="/submit-review">
                   <span
                     className={cn(
