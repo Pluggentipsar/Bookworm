@@ -87,6 +87,18 @@
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 15px 12px rgba(0, 0, 0, 0.4);
   }
   
+  .book-cover-shadow-active {
+    box-shadow: 
+      0 30px 60px rgba(0, 0, 0, 0.9), 
+      0 20px 25px rgba(0, 0, 0, 0.6),
+      0 0 30px rgba(255, 215, 0, 0.3),
+      0 0 60px rgba(255, 215, 0, 0.1);
+  }
+  
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  
   .glassmorphism {
     background: rgba(26, 26, 26, 0.9);
     backdrop-filter: blur(15px);
@@ -98,14 +110,24 @@
     color: var(--accent-gold);
   }
   
+  .carousel-book {
+    transition: all 0.8s cubic-bezier(0.4, 0.0, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+  
   .carousel-book:not(.active) {
-    filter: grayscale(100%) brightness(0.7);
-    opacity: 0.5;
+    filter: grayscale(100%) brightness(0.6) blur(1px);
   }
   
   .carousel-book.active {
-    filter: grayscale(0%) brightness(1);
-    opacity: 1;
+    filter: grayscale(0%) brightness(1.1) blur(0px);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9), 0 15px 25px rgba(255, 215, 0, 0.2);
+  }
+  
+  .carousel-book:hover {
+    transform: scale(1.05) !important;
+    filter: grayscale(0%) brightness(1.05) !important;
+    transition: all 0.3s ease-out;
   }
 }
 
@@ -136,6 +158,36 @@
 @keyframes pulseSubtle {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.8; }
+}
+
+@keyframes spotlight {
+  0% { 
+    transform: scale(0.85) rotateY(5deg);
+    filter: grayscale(100%) brightness(0.6);
+  }
+  50% {
+    transform: scale(1.05) rotateY(0deg);
+    filter: grayscale(50%) brightness(0.8);
+  }
+  100% { 
+    transform: scale(1.1) rotateY(0deg);
+    filter: grayscale(0%) brightness(1.1);
+  }
+}
+
+@keyframes moveToBackground {
+  0% { 
+    transform: scale(1.1) rotateY(0deg);
+    filter: grayscale(0%) brightness(1.1);
+  }
+  50% {
+    transform: scale(1.05) rotateY(-3deg);
+    filter: grayscale(50%) brightness(0.8);
+  }
+  100% { 
+    transform: scale(0.85) rotateY(-5deg);
+    filter: grayscale(100%) brightness(0.6);
+  }
 }
 
 @media print {
