@@ -1,0 +1,200 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertBookReviewSchema, updateBookReviewSchema } from "@shared/schema";
+import { ObjectStorageService } from "./objectStorage";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  const objectStorageService = new ObjectStorageService();
+
+  // Book Reviews API Routes
+  
+  // Get all approved book reviews
+  app.get("/api/reviews", async (req, res) => {
+    try {
+      const reviews = await storage.getApprovedBookReviews();
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching reviews:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Get featured reviews for carousel
+  app.get("/api/reviews/featured", async (req, res) => {
+    try {
+      const featuredReviews = await storage.getFeaturedBookReviews();
+      res.json(featuredReviews);
+    } catch (error) {
+      console.error("Error fetching featured reviews:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Get pending reviews for admin
+  app.get("/api/reviews/pending", async (req, res) => {
+    try {
+      const pendingReviews = await storage.getPendingBookReviews();
+      res.json(pendingReviews);
+    } catch (error) {
+      console.error("Error fetching pending reviews:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Search reviews
+  app.get("/api/reviews/search", async (req, res) => {
+    try {
+      const { q } = req.query;
+      if (!q || typeof q !== 'string') {
+        return res.status(400).json({ error: "Query parameter 'q' is required" });
+      }
+      
+      const results = await storage.searchBookReviews(q);
+      const approvedResults = results.filter(review => review.isApproved);
+      res.json(approvedResults);
+    } catch (error) {
+      console.error("Error searching reviews:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Create new book review
+  app.post("/api/reviews", async (req, res) => {
+    try {
+      const validatedData = insertBookReviewSchema.parse(req.body);
+      const newReview = await storage.createBookReview(validatedData);
+      res.status(201).json(newReview);
+    } catch (error) {
+      console.error("Error creating review:", error);
+      if (error instanceof Error && error.name === 'ZodError') {
+        res.status(400).json({ error: "Invalid review data", details: error.message });
+      } else {
+        res.status(500).json({ error: "Internal server error" });
+      }
+    }
+  });
+
+  // Update book review (admin only)
+  app.put("/api/reviews/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = updateBookReviewSchema.parse(req.body);
+      
+      const updatedReview = await storage.updateBookReview(id, validatedData);
+      if (!updatedReview) {
+        return res.status(404).json({ error: "Review not found" });
+      }
+      
+      res.json(updatedReview);
+    } catch (error) {
+      console.error("Error updating review:", error);
+      if (error instanceof Error && error.name === 'ZodError') {
+        res.status(400).json({ error: "Invalid review data", details: error.message });
+      } else {
+        res.status(500).json({ error: "Internal server error" });
+      }
+    }
+  });
+
+  // Delete book review (admin only)
+  app.delete("/api/reviews/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteBookReview(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ error: "Review not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting review:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Object Storage Routes for Book Cover Images
+  
+  // Serve private objects (book covers)
+  app.get("/objects/:objectPath(*)", async (req, res) => {
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error serving object:", error);
+      res.status(404).json({ error: "Object not found" });
+    }
+  });
+
+  // Get upload URL for book cover
+  app.post("/api/objects/upload", async (req, res) => {
+    try {
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Set cover image for book review
+  app.put("/api/reviews/:id/cover", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { coverImageURL } = req.body;
+      
+      if (!coverImageURL) {
+        return res.status(400).json({ error: "coverImageURL is required" });
+      }
+
+      const objectPath = objectStorageService.normalizeObjectEntityPath(coverImageURL);
+      const updatedReview = await storage.updateBookReview(id, { 
+        coverImagePath: objectPath 
+      });
+      
+      if (!updatedReview) {
+        return res.status(404).json({ error: "Review not found" });
+      }
+      
+      res.json({ objectPath, review: updatedReview });
+    } catch (error) {
+      console.error("Error setting cover image:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Google Books API integration
+  app.get("/api/google-books/search", async (req, res) => {
+    try {
+      const { title, author } = req.query;
+      if (!title) {
+        return res.status(400).json({ error: "Title parameter is required" });
+      }
+
+      const query = author ? `${title} inauthor:${author}` : title;
+      const googleBooksApiKey = process.env.GOOGLE_BOOKS_API_KEY;
+      
+      if (!googleBooksApiKey) {
+        return res.status(503).json({ error: "Google Books API not configured" });
+      }
+
+      const response = await fetch(
+        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query as string)}&key=${googleBooksApiKey}`
+      );
+      
+      if (!response.ok) {
+        throw new Error("Google Books API request failed");
+      }
+
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error("Error searching Google Books:", error);
+      res.status(500).json({ error: "Failed to search Google Books" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

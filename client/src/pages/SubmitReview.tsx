@@ -1,0 +1,386 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { NotebookPen, Upload } from "lucide-react";
+import { insertBookReviewSchema, type InsertBookReview } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import StarRating from "@/components/StarRating";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import type { UploadResult } from "@uppy/core";
+
+interface GoogleBook {
+  id: string;
+  volumeInfo: {
+    title: string;
+    authors?: string[];
+    imageLinks?: {
+      thumbnail?: string;
+      smallThumbnail?: string;
+    };
+  };
+}
+
+interface GoogleBooksResponse {
+  items?: GoogleBook[];
+}
+
+export default function SubmitReview() {
+  const [coverImagePath, setCoverImagePath] = useState<string>("");
+  const [googleBookSuggestions, setGoogleBookSuggestions] = useState<GoogleBook[]>([]);
+  const [isSearchingBooks, setIsSearchingBooks] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const form = useForm<InsertBookReview>({
+    resolver: zodResolver(insertBookReviewSchema),
+    defaultValues: {
+      title: "",
+      author: "",
+      reviewerName: "",
+      rating: 0,
+      reviewText: "",
+      coverImagePath: "",
+    },
+  });
+
+  const createReviewMutation = useMutation({
+    mutationFn: async (data: InsertBookReview) => {
+      const response = await apiRequest("POST", "/api/reviews", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Recension skickad!",
+        description: "Din bokrecension har skickats för granskning. Tack för ditt bidrag!",
+      });
+      form.reset();
+      setCoverImagePath("");
+      setGoogleBookSuggestions([]);
+      queryClient.invalidateQueries({ queryKey: ["/api/reviews"] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Fel",
+        description: "Det gick inte att skicka din recension. Försök igen.",
+        variant: "destructive",
+      });
+      console.error("Error creating review:", error);
+    },
+  });
+
+  const searchGoogleBooks = async (title: string, author?: string) => {
+    if (!title.trim()) {
+      setGoogleBookSuggestions([]);
+      return;
+    }
+
+    setIsSearchingBooks(true);
+    try {
+      const searchParams = new URLSearchParams({
+        title: title.trim(),
+        ...(author?.trim() && { author: author.trim() }),
+      });
+
+      const response = await fetch(`/api/google-books/search?${searchParams}`);
+      if (response.ok) {
+        const data: GoogleBooksResponse = await response.json();
+        setGoogleBookSuggestions(data.items?.slice(0, 5) || []);
+      }
+    } catch (error) {
+      console.error("Error searching Google Books:", error);
+    } finally {
+      setIsSearchingBooks(false);
+    }
+  };
+
+  const selectGoogleBook = (book: GoogleBook) => {
+    form.setValue("title", book.volumeInfo.title);
+    if (book.volumeInfo.authors?.length) {
+      form.setValue("author", book.volumeInfo.authors[0]);
+    }
+    
+    // Use Google Books cover image if available
+    if (book.volumeInfo.imageLinks?.thumbnail) {
+      setCoverImagePath(book.volumeInfo.imageLinks.thumbnail);
+      form.setValue("coverImagePath", book.volumeInfo.imageLinks.thumbnail);
+    }
+    
+    setGoogleBookSuggestions([]);
+  };
+
+  const handleGetUploadParameters = async () => {
+    const response = await apiRequest("POST", "/api/objects/upload");
+    const data = await response.json();
+    return {
+      method: "PUT" as const,
+      url: data.uploadURL,
+    };
+  };
+
+  const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful.length > 0) {
+      const uploadedFile = result.successful[0];
+      const uploadURL = uploadedFile.uploadURL;
+      
+      if (uploadURL) {
+        setCoverImagePath(uploadURL);
+        form.setValue("coverImagePath", uploadURL);
+        toast({
+          title: "Bild uppladdad!",
+          description: "Bokframsidan har laddats upp framgångsrikt.",
+        });
+      }
+    }
+  };
+
+  const onSubmit = (data: InsertBookReview) => {
+    createReviewMutation.mutate({
+      ...data,
+      coverImagePath: coverImagePath || null,
+    });
+  };
+
+  // Debounced search for Google Books
+  const handleTitleChange = (value: string) => {
+    form.setValue("title", value);
+    const timeoutId = setTimeout(() => {
+      searchGoogleBooks(value, form.getValues("author"));
+    }, 500);
+    return () => clearTimeout(timeoutId);
+  };
+
+  return (
+    <section className="py-20 bg-dark min-h-screen" data-testid="submit-review-page">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4" data-testid="page-title">Lämna en Bokrecension</h2>
+          <p className="text-text-secondary text-lg">Dela dina tankar om en bok och inspirera andra att läsa</p>
+        </div>
+
+        <Form {...form}>
+          <form 
+            onSubmit={form.handleSubmit(onSubmit)} 
+            className="bg-dark-elevated rounded-xl p-8 book-cover-shadow"
+            data-testid="review-form"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Left Column */}
+              <div className="space-y-6">
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Bokens Titel *</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Ange bokens titel"
+                          {...field}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            handleTitleChange(e.target.value);
+                          }}
+                          className="bg-dark-surface border-gray-600 text-text-primary placeholder-text-muted focus:border-accent-gold"
+                          data-testid="title-input"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="author"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Författare *</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Författarens namn"
+                          {...field}
+                          className="bg-dark-surface border-gray-600 text-text-primary placeholder-text-muted focus:border-accent-gold"
+                          data-testid="author-input"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="reviewerName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Ditt Namn *</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Ditt förnamn och klass (t.ex. Emma, 9B)"
+                          {...field}
+                          className="bg-dark-surface border-gray-600 text-text-primary placeholder-text-muted focus:border-accent-gold"
+                          data-testid="reviewer-input"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="rating"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Betyg *</FormLabel>
+                      <FormControl>
+                        <div>
+                          <StarRating
+                            rating={field.value}
+                            onRatingChange={field.onChange}
+                            size="lg"
+                            data-testid="rating-input"
+                          />
+                          <p className="text-sm text-text-muted mt-1">Klicka på stjärnorna för att betygsätta</p>
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Right Column */}
+              <div className="space-y-6">
+                <div>
+                  <FormLabel>Bokframsida</FormLabel>
+                  <div className="mt-2">
+                    {coverImagePath ? (
+                      <div className="text-center" data-testid="cover-preview">
+                        <img 
+                          src={coverImagePath} 
+                          alt="Bokframsida förhandsvisning" 
+                          className="mx-auto h-48 object-cover rounded-lg mb-4"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            setCoverImagePath("");
+                            form.setValue("coverImagePath", "");
+                          }}
+                          className="bg-dark-surface border-gray-600 hover:bg-red-600"
+                          data-testid="remove-cover-btn"
+                        >
+                          Ta bort bild
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <ObjectUploader
+                          maxNumberOfFiles={1}
+                          maxFileSize={10485760} // 10MB
+                          onGetUploadParameters={handleGetUploadParameters}
+                          onComplete={handleUploadComplete}
+                          buttonClassName="w-full"
+                        >
+                          <div className="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center hover:border-accent-gold transition-colors">
+                            <Upload className="mx-auto h-12 w-12 text-text-muted mb-4" />
+                            <p className="text-text-secondary mb-2">Ladda upp en bild på bokframsidan</p>
+                            <p className="text-sm text-text-muted">eller låt oss hämta den automatiskt via Google Books</p>
+                          </div>
+                        </ObjectUploader>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="reviewText"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Recension (valfritt)</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          rows={6}
+                          placeholder="Skriv vad du tyckte om boken... Vad gjorde den speciell? Vem skulle du rekommendera den till?"
+                          {...field}
+                          value={field.value || ""}
+                          className="bg-dark-surface border-gray-600 text-text-primary placeholder-text-muted focus:border-accent-gold resize-none"
+                          data-testid="review-text-input"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            {/* Google Books Suggestions */}
+            {googleBookSuggestions.length > 0 && (
+              <div className="mt-6 p-4 bg-dark-surface rounded-lg" data-testid="google-books-suggestions">
+                <h4 className="text-sm font-medium mb-3">Förslag från Google Books:</h4>
+                <div className="space-y-2">
+                  {googleBookSuggestions.map((book) => (
+                    <button
+                      key={book.id}
+                      type="button"
+                      onClick={() => selectGoogleBook(book)}
+                      className="w-full text-left p-3 bg-dark hover:bg-dark-elevated rounded-lg transition-colors"
+                      data-testid={`google-book-${book.id}`}
+                    >
+                      <div className="flex items-center space-x-3">
+                        {book.volumeInfo.imageLinks?.thumbnail && (
+                          <img 
+                            src={book.volumeInfo.imageLinks.thumbnail} 
+                            alt="Bokframsida"
+                            className="w-12 h-16 object-cover rounded"
+                          />
+                        )}
+                        <div>
+                          <p className="font-medium">{book.volumeInfo.title}</p>
+                          {book.volumeInfo.authors && (
+                            <p className="text-text-secondary text-sm">Av {book.volumeInfo.authors[0]}</p>
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-8 flex justify-center">
+              <Button
+                type="submit"
+                disabled={createReviewMutation.isPending}
+                className="bg-accent-gold text-dark px-8 py-3 rounded-lg font-semibold hover:bg-accent-gold/90 transition-all duration-300 hover:transform hover:scale-105"
+                data-testid="submit-btn"
+              >
+                {createReviewMutation.isPending ? (
+                  <div className="flex items-center">
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-dark mr-2"></div>
+                    Skickar...
+                  </div>
+                ) : (
+                  <>
+                    <NotebookPen className="mr-2 h-4 w-4" />
+                    Skicka Recension
+                  </>
+                )}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </div>
+    </section>
+  );
+}
