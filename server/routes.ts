@@ -164,7 +164,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Google Books API integration
+  // Google Books API integration (using free endpoint)
   app.get("/api/google-books/search", async (req, res) => {
     try {
       const { title, author } = req.query;
@@ -173,22 +173,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const query = author ? `${title} inauthor:${author}` : title;
-      const googleBooksApiKey = process.env.GOOGLE_BOOKS_API_KEY;
       
-      if (!googleBooksApiKey) {
-        return res.status(503).json({ error: "Google Books API not configured" });
-      }
-
+      // Use free Google Books API endpoint (no key required for basic searches)
       const response = await fetch(
-        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query as string)}&key=${googleBooksApiKey}`
+        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query as string)}&maxResults=10&printType=books`
       );
       
       if (!response.ok) {
-        throw new Error("Google Books API request failed");
+        throw new Error(`Google Books API request failed: ${response.status}`);
       }
 
       const data = await response.json();
-      res.json(data);
+      
+      // Filter and enhance results
+      const enhancedData = {
+        ...data,
+        items: data.items?.map((item: any) => ({
+          ...item,
+          volumeInfo: {
+            ...item.volumeInfo,
+            // Ensure we have a proper image URL
+            imageLinks: item.volumeInfo.imageLinks ? {
+              ...item.volumeInfo.imageLinks,
+              thumbnail: item.volumeInfo.imageLinks.thumbnail?.replace('http:', 'https:'),
+              small: item.volumeInfo.imageLinks.small?.replace('http:', 'https:'),
+              medium: item.volumeInfo.imageLinks.medium?.replace('http:', 'https:')
+            } : null
+          }
+        })) || []
+      };
+      
+      res.json(enhancedData);
     } catch (error) {
       console.error("Error searching Google Books:", error);
       res.status(500).json({ error: "Failed to search Google Books" });

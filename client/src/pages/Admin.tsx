@@ -14,6 +14,7 @@ import StarRating from "@/components/StarRating";
 export default function Admin() {
   const [printSettings, setPrintSettings] = useState({
     selection: "all",
+    selectedBooks: [] as string[],
     includeFields: {
       cover: true,
       rating: true,
@@ -124,6 +125,9 @@ export default function Admin() {
       case "all":
         reviewsToPrint = allReviews;
         break;
+      case "selected":
+        reviewsToPrint = allReviews.filter(review => printSettings.selectedBooks.includes(review.id));
+        break;
       case "high-rated":
         reviewsToPrint = allReviews.filter(review => review.rating >= 4);
         break;
@@ -138,55 +142,245 @@ export default function Admin() {
         reviewsToPrint = allReviews;
     }
 
-    // Create print content
+    // Create beautiful print content - one book per A4 page
     const printContent = `
       <!DOCTYPE html>
       <html>
         <head>
           <title>TTC:s Boktips - Utskrift</title>
+          <meta charset="utf-8">
           <style>
-            body { font-family: Arial, sans-serif; margin: 20px; }
-            .header { text-align: center; margin-bottom: 30px; }
-            .book { page-break-inside: avoid; margin-bottom: 30px; padding: 20px; border: 1px solid #ddd; }
-            .book-title { font-size: 18px; font-weight: bold; margin-bottom: 5px; }
-            .book-author { font-size: 14px; color: #666; margin-bottom: 10px; }
-            .book-rating { margin-bottom: 10px; }
-            .book-review { margin-bottom: 10px; font-style: italic; }
-            .book-reviewer { font-size: 12px; color: #888; }
-            .book-cover { float: right; margin-left: 15px; max-width: 100px; }
-            .star { color: #FFD700; }
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+            
+            * { box-sizing: border-box; }
+            
+            body {
+              font-family: 'Inter', Arial, sans-serif;
+              margin: 0;
+              padding: 0;
+              line-height: 1.6;
+              color: #2c3e50;
+              background: white;
+            }
+            
+            .page {
+              width: 210mm;
+              min-height: 297mm;
+              padding: 25mm;
+              margin: 0 auto;
+              background: white;
+              box-shadow: 0 0 10px rgba(0,0,0,0.1);
+              page-break-after: always;
+              position: relative;
+              display: flex;
+              flex-direction: column;
+            }
+            
+            .page:last-child {
+              page-break-after: avoid;
+            }
+            
+            .header {
+              text-align: center;
+              margin-bottom: 40px;
+              padding-bottom: 20px;
+              border-bottom: 3px solid #f39c12;
+            }
+            
+            .header h1 {
+              font-size: 28px;
+              font-weight: 700;
+              color: #2c3e50;
+              margin: 0 0 10px 0;
+              letter-spacing: -0.5px;
+            }
+            
+            .header .subtitle {
+              font-size: 14px;
+              color: #7f8c8d;
+              margin: 5px 0;
+            }
+            
+            .book-container {
+              flex: 1;
+              display: flex;
+              gap: 30px;
+              align-items: flex-start;
+            }
+            
+            .book-cover-section {
+              flex: 0 0 200px;
+              text-align: center;
+            }
+            
+            .book-cover {
+              width: 180px;
+              height: 260px;
+              object-fit: cover;
+              border-radius: 12px;
+              box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+              border: 1px solid #e1e8ed;
+            }
+            
+            .book-cover-placeholder {
+              width: 180px;
+              height: 260px;
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              border-radius: 12px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: white;
+              font-size: 16px;
+              font-weight: 500;
+              text-align: center;
+              padding: 20px;
+              box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            }
+            
+            .book-info {
+              flex: 1;
+              padding-left: 20px;
+            }
+            
+            .book-title {
+              font-size: 32px;
+              font-weight: 700;
+              color: #2c3e50;
+              margin: 0 0 15px 0;
+              line-height: 1.2;
+            }
+            
+            .book-author {
+              font-size: 20px;
+              color: #34495e;
+              margin: 0 0 25px 0;
+              font-weight: 500;
+            }
+            
+            .book-rating {
+              margin: 0 0 30px 0;
+              display: flex;
+              align-items: center;
+              gap: 10px;
+            }
+            
+            .stars {
+              font-size: 24px;
+              color: #f39c12;
+              letter-spacing: 2px;
+            }
+            
+            .rating-text {
+              font-size: 16px;
+              color: #7f8c8d;
+              font-weight: 500;
+            }
+            
+            .book-review {
+              background: #f8f9fa;
+              padding: 25px;
+              border-radius: 10px;
+              border-left: 4px solid #f39c12;
+              margin: 25px 0;
+              font-style: italic;
+              font-size: 16px;
+              line-height: 1.7;
+              color: #2c3e50;
+              position: relative;
+            }
+            
+            .book-review::before {
+              content: '"';
+              font-size: 60px;
+              color: #f39c12;
+              position: absolute;
+              top: -10px;
+              left: 15px;
+              font-family: Georgia, serif;
+            }
+            
+            .book-review-text {
+              margin-left: 30px;
+            }
+            
+            .book-reviewer {
+              text-align: right;
+              font-size: 14px;
+              color: #7f8c8d;
+              margin-top: 20px;
+              font-weight: 500;
+            }
+            
+            .footer {
+              margin-top: auto;
+              padding-top: 30px;
+              border-top: 1px solid #ecf0f1;
+              text-align: center;
+              color: #95a5a6;
+              font-size: 12px;
+            }
+            
             @media print {
-              body { margin: 0; }
-              .book { border: 1px solid #000; }
+              body { -webkit-print-color-adjust: exact; }
+              .page { 
+                box-shadow: none; 
+                margin: 0;
+                min-height: 297mm;
+              }
             }
           </style>
         </head>
         <body>
-          <div class="header">
-            <h1>TTC:s Boktips</h1>
-            <p>Utskrivet ${new Date().toLocaleDateString('sv-SE')}</p>
-            <p>Antal recensioner: ${reviewsToPrint.length}</p>
-          </div>
-          ${reviewsToPrint.map(review => `
-            <div class="book">
-              ${printSettings.includeFields.cover && review.coverImagePath ? 
-                `<img src="${review.coverImagePath}" alt="Bokframsida" class="book-cover" />` : 
-                ''
-              }
-              <div class="book-title">${review.title}</div>
-              <div class="book-author">Av ${review.author}</div>
-              ${printSettings.includeFields.rating ? 
-                `<div class="book-rating">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)} (${review.rating}/5)</div>` : 
-                ''
-              }
-              ${printSettings.includeFields.review && review.reviewText ? 
-                `<div class="book-review">"${review.reviewText}"</div>` : 
-                ''
-              }
-              ${printSettings.includeFields.reviewer ? 
-                `<div class="book-reviewer">- ${review.reviewerName}</div>` : 
-                ''
-              }
+          ${reviewsToPrint.map((review, index) => `
+            <div class="page">
+              <div class="header">
+                <h1>TTC:s Boktips</h1>
+                <div class="subtitle">Utskrivet ${new Date().toLocaleDateString('sv-SE')}</div>
+                <div class="subtitle">Bok ${index + 1} av ${reviewsToPrint.length}</div>
+              </div>
+              
+              <div class="book-container">
+                ${printSettings.includeFields.cover ? `
+                  <div class="book-cover-section">
+                    ${review.coverImagePath ? 
+                      `<img src="${review.coverImagePath}" alt="Bokframsida" class="book-cover" crossorigin="anonymous" />` : 
+                      `<div class="book-cover-placeholder">
+                        <div>
+                          <div style="font-size: 18px; margin-bottom: 10px;">📚</div>
+                          <div>${review.title}</div>
+                        </div>
+                      </div>`
+                    }
+                  </div>
+                ` : ''}
+                
+                <div class="book-info">
+                  <h2 class="book-title">${review.title}</h2>
+                  <div class="book-author">av ${review.author}</div>
+                  
+                  ${printSettings.includeFields.rating ? `
+                    <div class="book-rating">
+                      <div class="stars">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>
+                      <div class="rating-text">${review.rating}/5 stjärnor</div>
+                    </div>
+                  ` : ''}
+                  
+                  ${printSettings.includeFields.review && review.reviewText ? `
+                    <div class="book-review">
+                      <div class="book-review-text">${review.reviewText}</div>
+                    </div>
+                  ` : ''}
+                  
+                  ${printSettings.includeFields.reviewer ? `
+                    <div class="book-reviewer">Recenserad av ${review.reviewerName}</div>
+                  ` : ''}
+                </div>
+              </div>
+              
+              <div class="footer">
+                TTC:s Boktips • Upptäck, dela och inspireras av läsning tillsammans
+              </div>
             </div>
           `).join('')}
         </body>
@@ -378,13 +572,14 @@ export default function Admin() {
                   <label className="block text-sm font-medium mb-2">Välj recensioner att skriva ut</label>
                   <Select 
                     value={printSettings.selection} 
-                    onValueChange={(value) => setPrintSettings(prev => ({ ...prev, selection: value }))}
+                    onValueChange={(value) => setPrintSettings(prev => ({ ...prev, selection: value, selectedBooks: [] }))}
                   >
                     <SelectTrigger className="bg-dark-elevated border-gray-600" data-testid="print-selection">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">Alla godkända recensioner</SelectItem>
+                      <SelectItem value="selected">Valda böcker</SelectItem>
                       <SelectItem value="high-rated">Endast högsta betyg (4-5 stjärnor)</SelectItem>
                       <SelectItem value="recent">Senaste 30 dagarna</SelectItem>
                     </SelectContent>
@@ -454,14 +649,75 @@ export default function Admin() {
                 </div>
               </div>
               
+              {/* Book Selection */}
+              {printSettings.selection === "selected" && (
+                <div className="mb-6">
+                  <label className="block text-sm font-medium mb-4">Välj specifika böcker att skriva ut</label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-96 overflow-y-auto p-4 bg-dark border border-gray-600 rounded-lg">
+                    {allReviews.map((review) => (
+                      <div
+                        key={review.id}
+                        className={`p-3 rounded-lg border-2 cursor-pointer transition-all ${
+                          printSettings.selectedBooks.includes(review.id)
+                            ? "border-accent-gold bg-accent-gold/10"
+                            : "border-gray-600 hover:border-gray-500"
+                        }`}
+                        onClick={() => {
+                          setPrintSettings(prev => ({
+                            ...prev,
+                            selectedBooks: prev.selectedBooks.includes(review.id)
+                              ? prev.selectedBooks.filter(id => id !== review.id)
+                              : [...prev.selectedBooks, review.id]
+                          }));
+                        }}
+                        data-testid={`select-book-${review.id}`}
+                      >
+                        <div className="flex items-start space-x-3">
+                          {review.coverImagePath ? (
+                            <img
+                              src={review.coverImagePath}
+                              alt="Bokframsida"
+                              className="w-8 h-12 object-cover rounded flex-shrink-0"
+                            />
+                          ) : (
+                            <div className="w-8 h-12 bg-dark-elevated rounded flex items-center justify-center text-xs flex-shrink-0">📚</div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <h4 className="font-medium text-sm truncate">{review.title}</h4>
+                            <p className="text-text-secondary text-xs truncate">av {review.author}</p>
+                            <div className="flex items-center mt-1">
+                              <StarRating rating={review.rating} readonly size="sm" />
+                            </div>
+                          </div>
+                          {printSettings.selectedBooks.includes(review.id) && (
+                            <div className="text-accent-gold flex-shrink-0">
+                              <Check className="h-4 w-4" />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-sm text-text-secondary mt-2">
+                    {printSettings.selectedBooks.length} böcker valda
+                  </p>
+                </div>
+              )}
+              
               <div className="flex space-x-4">
                 <Button
                   onClick={handlePrint}
-                  className="bg-accent-gold text-dark hover:bg-accent-gold/90"
+                  disabled={printSettings.selection === "selected" && printSettings.selectedBooks.length === 0}
+                  className="bg-accent-gold text-dark hover:bg-accent-gold/90 disabled:opacity-50 disabled:cursor-not-allowed"
                   data-testid="print-btn"
                 >
                   <Printer className="mr-2 h-4 w-4" />
                   Förhandsgranska & Skriv ut
+                  {printSettings.selection === "selected" && printSettings.selectedBooks.length > 0 && (
+                    <span className="ml-2 bg-dark text-accent-gold px-2 py-1 rounded text-xs">
+                      {printSettings.selectedBooks.length}
+                    </span>
+                  )}
                 </Button>
               </div>
             </div>
