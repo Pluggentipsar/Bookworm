@@ -92,7 +92,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
   return (
     <div className="relative max-w-7xl mx-auto px-4" data-testid="book-carousel">
       {/* Main Carousel */}
-      <div className="flex items-center justify-center min-h-[500px] relative overflow-hidden">
+      <div className="flex items-center justify-center min-h-[600px] relative">
         {/* Navigation Button - Previous */}
         <button
           onClick={goToPrevious}
@@ -109,7 +109,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         </button>
 
         {/* Books Display */}
-        <div className="flex items-center justify-center space-x-6 perspective-1000 overflow-hidden relative z-50" style={{ height: '450px' }}>
+        <div className="flex items-center justify-center space-x-6 perspective-1000 relative z-50" style={{ height: '550px', paddingTop: '50px', paddingBottom: '50px' }}>
           {getVisibleBooks().map(({ book, index, position }) => {
             const isActive = position === 0;
             const wasActive = index === previousIndex;
