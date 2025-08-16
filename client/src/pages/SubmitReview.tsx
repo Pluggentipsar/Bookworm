@@ -22,6 +22,9 @@ interface GoogleBook {
     imageLinks?: {
       thumbnail?: string;
       smallThumbnail?: string;
+      small?: string;
+      medium?: string;
+      large?: string;
     };
   };
 }
@@ -109,8 +112,8 @@ export default function SubmitReview() {
           const titleMatch = firstBook.volumeInfo.title.toLowerCase().includes(title.toLowerCase()) ||
                             title.toLowerCase().includes(firstBook.volumeInfo.title.toLowerCase());
           
-          if (titleMatch && firstBook.volumeInfo.imageLinks?.thumbnail) {
-            // Automatically select the first matching book with cover
+          if (titleMatch && firstBook.volumeInfo.imageLinks) {
+            // Automatically select the first matching book with any cover image
             selectGoogleBook(firstBook, true);
           }
         }
@@ -128,17 +131,41 @@ export default function SubmitReview() {
       form.setValue("author", book.volumeInfo.authors[0]);
     }
     
-    // Use Google Books cover image if available
-    if (book.volumeInfo.imageLinks?.thumbnail) {
-      const coverUrl = book.volumeInfo.imageLinks.thumbnail.replace('http:', 'https:');
-      setCoverImagePath(coverUrl);
-      form.setValue("coverImagePath", coverUrl);
+    // Use highest quality Google Books cover image available
+    if (book.volumeInfo.imageLinks) {
+      const imageLinks = book.volumeInfo.imageLinks;
+      // Prefer higher resolution images: large > medium > small > thumbnail
+      let coverUrl = '';
       
-      if (!autoSelected) {
-        toast({
-          title: "Omslag hämtat!",
-          description: "Bokomslagets bild har hämtats automatiskt från Google Books.",
-        });
+      if (imageLinks.large) {
+        coverUrl = imageLinks.large;
+      } else if (imageLinks.medium) {
+        coverUrl = imageLinks.medium;
+      } else if (imageLinks.small) {
+        coverUrl = imageLinks.small;
+      } else if (imageLinks.thumbnail) {
+        coverUrl = imageLinks.thumbnail;
+      }
+      
+      if (coverUrl) {
+        // Ensure HTTPS and get higher quality version
+        coverUrl = coverUrl.replace('http:', 'https:');
+        // Remove zoom parameter to get larger image
+        coverUrl = coverUrl.replace('&zoom=1', '').replace('zoom=1&', '').replace('zoom=1', '');
+        // Add quality parameters for better resolution
+        if (coverUrl.includes('books.google.com')) {
+          coverUrl += coverUrl.includes('?') ? '&zoom=0' : '?zoom=0';
+        }
+        
+        setCoverImagePath(coverUrl);
+        form.setValue("coverImagePath", coverUrl);
+        
+        if (!autoSelected) {
+          toast({
+            title: "Omslag hämtat!",
+            description: "Bokomslagets bild har hämtats automatiskt från Google Books.",
+          });
+        }
       }
     }
     
