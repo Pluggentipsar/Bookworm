@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -34,8 +34,18 @@ export default function SubmitReview() {
   const [coverImagePath, setCoverImagePath] = useState<string>("");
   const [googleBookSuggestions, setGoogleBookSuggestions] = useState<GoogleBook[]>([]);
   const [isSearchingBooks, setIsSearchingBooks] = useState(false);
+  const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (searchTimeout) {
+        clearTimeout(searchTimeout);
+      }
+    };
+  }, [searchTimeout]);
 
   const form = useForm<InsertBookReview>({
     resolver: zodResolver(insertBookReviewSchema),
@@ -90,7 +100,20 @@ export default function SubmitReview() {
       const response = await fetch(`/api/google-books/search?${searchParams}`);
       if (response.ok) {
         const data: GoogleBooksResponse = await response.json();
-        setGoogleBookSuggestions(data.items?.slice(0, 5) || []);
+        const books = data.items?.slice(0, 5) || [];
+        setGoogleBookSuggestions(books);
+        
+        // Auto-select first book if it's an exact title match and has a cover
+        if (books.length > 0 && !coverImagePath) {
+          const firstBook = books[0];
+          const titleMatch = firstBook.volumeInfo.title.toLowerCase().includes(title.toLowerCase()) ||
+                            title.toLowerCase().includes(firstBook.volumeInfo.title.toLowerCase());
+          
+          if (titleMatch && firstBook.volumeInfo.imageLinks?.thumbnail) {
+            // Automatically select the first matching book with cover
+            selectGoogleBook(firstBook, true);
+          }
+        }
       }
     } catch (error) {
       console.error("Error searching Google Books:", error);
@@ -99,7 +122,7 @@ export default function SubmitReview() {
     }
   };
 
-  const selectGoogleBook = (book: GoogleBook) => {
+  const selectGoogleBook = (book: GoogleBook, autoSelected = false) => {
     form.setValue("title", book.volumeInfo.title);
     if (book.volumeInfo.authors?.length) {
       form.setValue("author", book.volumeInfo.authors[0]);
@@ -107,11 +130,21 @@ export default function SubmitReview() {
     
     // Use Google Books cover image if available
     if (book.volumeInfo.imageLinks?.thumbnail) {
-      setCoverImagePath(book.volumeInfo.imageLinks.thumbnail);
-      form.setValue("coverImagePath", book.volumeInfo.imageLinks.thumbnail);
+      const coverUrl = book.volumeInfo.imageLinks.thumbnail.replace('http:', 'https:');
+      setCoverImagePath(coverUrl);
+      form.setValue("coverImagePath", coverUrl);
+      
+      if (!autoSelected) {
+        toast({
+          title: "Omslag hämtat!",
+          description: "Bokomslagets bild har hämtats automatiskt från Google Books.",
+        });
+      }
     }
     
-    setGoogleBookSuggestions([]);
+    if (!autoSelected) {
+      setGoogleBookSuggestions([]);
+    }
   };
 
   const handleGetUploadParameters = async () => {
@@ -149,10 +182,18 @@ export default function SubmitReview() {
   // Debounced search for Google Books
   const handleTitleChange = (value: string) => {
     form.setValue("title", value);
+    
+    // Clear existing timeout
+    if (searchTimeout) {
+      clearTimeout(searchTimeout);
+    }
+    
+    // Set new timeout
     const timeoutId = setTimeout(() => {
       searchGoogleBooks(value, form.getValues("author"));
     }, 500);
-    return () => clearTimeout(timeoutId);
+    
+    setSearchTimeout(timeoutId);
   };
 
   return (
