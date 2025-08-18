@@ -2,8 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { type BookReview } from "@shared/schema";
 import BookCarousel from "@/components/BookCarousel";
 import bakgrundImage from "@assets/bakgrund_svart_1755521874218.png";
+import { useState, useRef } from "react";
 
 export default function Home() {
+  const [carouselRef, setCarouselRef] = useState<any>(null);
   const { data: featuredBooks = [], isLoading } = useQuery<BookReview[]>({
     queryKey: ["/api/reviews/featured"],
   });
@@ -26,6 +28,34 @@ export default function Home() {
           <p className="text-base md:text-lg lg:text-xl text-[#a7a7b0] mb-6 max-w-2xl mx-auto" data-testid="hero-subtitle">
             Utforska boktips från våra elever och hitta din nästa spännande läsupplevelse
           </p>
+          
+          {/* Navigation Controls - moved here */}
+          <div className="flex flex-row gap-2 md:gap-3 justify-center">
+            <button
+              onClick={() => carouselRef?.goToPrevious()}
+              className="px-3 md:px-4 py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm"
+              data-testid="header-carousel-prev"
+            >
+              <span className="hidden md:inline">⟵ Föregående</span>
+              <span className="md:hidden">⟵</span>
+            </button>
+            <button
+              onClick={() => carouselRef?.toggleAutoPlay()}
+              className="px-3 md:px-4 py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm"
+              data-testid="header-carousel-play-pause"
+            >
+              <span className="hidden md:inline">⏸︎ Pausa</span>
+              <span className="md:hidden">⏸︎</span>
+            </button>
+            <button
+              onClick={() => carouselRef?.goToNext()}
+              className="px-3 md:px-4 py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm"
+              data-testid="header-carousel-next"
+            >
+              <span className="hidden md:inline">Nästa ⟶</span>
+              <span className="md:hidden">⟶</span>
+            </button>
+          </div>
         </div>
         
         {/* Carousel content - flexible space */}
@@ -36,7 +66,7 @@ export default function Home() {
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent-gold"></div>
               </div>
             ) : featuredBooks.length > 0 ? (
-              <BookCarousel books={featuredBooks} />
+              <BookCarousel books={featuredBooks} ref={setCarouselRef} />
             ) : (
               <div className="text-center py-20 text-gray-400" data-testid="no-books">
                 <p>Inga bokrecensioner att visa</p>

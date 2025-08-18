@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type BookReview } from "@shared/schema";
@@ -8,7 +8,13 @@ interface BookCarouselProps {
   books: BookReview[];
 }
 
-export default function BookCarousel({ books }: BookCarouselProps) {
+interface BookCarouselRef {
+  goToPrevious: () => void;
+  goToNext: () => void;
+  toggleAutoPlay: () => void;
+}
+
+const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, ref) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -55,6 +61,17 @@ export default function BookCarousel({ books }: BookCarouselProps) {
     const newIndex = (currentIndex + 1) % books.length;
     goToSlide(newIndex);
   }, [currentIndex, isTransitioning, books.length, goToSlide]);
+
+  const toggleAutoPlay = useCallback(() => {
+    setIsAutoPlaying(!isAutoPlaying);
+  }, [isAutoPlaying]);
+
+  // Expose methods to parent component
+  useImperativeHandle(ref, () => ({
+    goToPrevious,
+    goToNext,
+    toggleAutoPlay,
+  }), [goToPrevious, goToNext, toggleAutoPlay]);
 
   if (books.length === 0) {
     return (
@@ -286,34 +303,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         )}
       </div>
 
-      {/* Navigation Controls */}
-      <div className="absolute top-4 md:top-6 right-4 md:right-6 flex flex-col md:flex-row gap-2 md:gap-3 z-50">
-        <button
-          onClick={goToPrevious}
-          disabled={isTransitioning}
-          className="px-3 md:px-4 py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all disabled:opacity-50 active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm"
-          data-testid="carousel-prev"
-        >
-          <span className="hidden md:inline">⟵ Föregående</span>
-          <span className="md:hidden">⟵</span>
-        </button>
-        <button
-          onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-          className="px-3 md:px-4 py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm"
-        >
-          <span className="hidden md:inline">{isAutoPlaying ? '⏸︎ Pausa' : '▶︎ Spela'}</span>
-          <span className="md:hidden">{isAutoPlaying ? '⏸︎' : '▶︎'}</span>
-        </button>
-        <button
-          onClick={goToNext}
-          disabled={isTransitioning}
-          className="px-3 md:px-4 py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all disabled:opacity-50 active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm"
-          data-testid="carousel-next"
-        >
-          <span className="hidden md:inline">Nästa ⟶</span>
-          <span className="md:hidden">⟶</span>
-        </button>
-      </div>
+
 
       {/* Mobile Navigation Indicators */}
       <div className="md:hidden absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-50 bg-black/60 backdrop-blur-sm px-4 py-2 rounded-full border border-white/10">
@@ -333,4 +323,9 @@ export default function BookCarousel({ books }: BookCarouselProps) {
       </div>
     </div>
   );
-}
+});
+
+// Add the useImperativeHandle to expose methods
+BookCarousel.displayName = "BookCarousel";
+
+export default BookCarousel;

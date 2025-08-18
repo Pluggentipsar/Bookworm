@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, X, Eye, Printer, Download } from "lucide-react";
+import { Check, X, Eye, Printer, Download, Edit, Trash2 } from "lucide-react";
 import { type BookReview } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -9,6 +9,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import StarRating from "@/components/StarRating";
 
 export default function Admin() {
@@ -22,6 +26,9 @@ export default function Admin() {
       reviewer: false,
     },
   });
+  
+  const [editingReview, setEditingReview] = useState<BookReview | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -79,6 +86,28 @@ export default function Admin() {
         });
       },
     });
+  };
+
+  const handleEdit = (review: BookReview) => {
+    setEditingReview(review);
+  };
+
+  const handleDelete = (id: string) => {
+    setShowDeleteConfirm(id);
+  };
+
+  const confirmDelete = () => {
+    if (showDeleteConfirm) {
+      deleteReviewMutation.mutate(showDeleteConfirm, {
+        onSuccess: () => {
+          toast({
+            title: "Recension borttagen",
+            description: "Recensionen har tagits bort.",
+          });
+          setShowDeleteConfirm(null);
+        },
+      });
+    }
   };
 
   const handleToggleFeatured = (id: string, currentFeatured: boolean) => {
@@ -585,14 +614,34 @@ export default function Admin() {
                       </div>
                     </div>
                     
-                    <Button
-                      onClick={() => handleToggleFeatured(review.id, review.isFeatured || false)}
-                      variant={review.isFeatured ? "default" : "outline"}
-                      className={review.isFeatured ? "bg-accent-gold text-dark hover:bg-accent-gold/90" : ""}
-                      data-testid={`toggle-featured-${review.id}`}
-                    >
-                      {review.isFeatured ? "Ta bort från karusell" : "Lägg till i karusell"}
-                    </Button>
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        size="sm"
+                        onClick={() => handleEdit(review)}
+                        variant="outline"
+                        className="px-2 py-1"
+                        data-testid={`edit-btn-${review.id}`}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => handleDelete(review.id)}
+                        variant="destructive"
+                        className="px-2 py-1"
+                        data-testid={`delete-btn-${review.id}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        onClick={() => handleToggleFeatured(review.id, review.isFeatured || false)}
+                        variant={review.isFeatured ? "default" : "outline"}
+                        className={review.isFeatured ? "bg-accent-gold text-dark hover:bg-accent-gold/90" : ""}
+                        data-testid={`toggle-featured-${review.id}`}
+                      >
+                        {review.isFeatured ? "Ta bort från karusell" : "Lägg till i karusell"}
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -761,6 +810,150 @@ export default function Admin() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Edit Review Modal */}
+      <Dialog open={!!editingReview} onOpenChange={() => setEditingReview(null)}>
+        <DialogContent className="bg-dark-surface border-gray-600">
+          <DialogHeader>
+            <DialogTitle>Redigera Recension</DialogTitle>
+          </DialogHeader>
+          {editingReview && (
+            <EditReviewForm 
+              review={editingReview} 
+              onSave={(updates) => {
+                updateReviewMutation.mutate(
+                  { id: editingReview.id, updates },
+                  {
+                    onSuccess: () => {
+                      toast({
+                        title: "Recension uppdaterad",
+                        description: "Ändringarna har sparats.",
+                      });
+                      setEditingReview(null);
+                    },
+                  }
+                );
+              }}
+              onCancel={() => setEditingReview(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Modal */}
+      <Dialog open={!!showDeleteConfirm} onOpenChange={() => setShowDeleteConfirm(null)}>
+        <DialogContent className="bg-dark-surface border-gray-600">
+          <DialogHeader>
+            <DialogTitle>Bekräfta borttagning</DialogTitle>
+          </DialogHeader>
+          <p className="text-text-secondary">
+            Är du säker på att du vill ta bort denna recension? Denna åtgärd kan inte ångras.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowDeleteConfirm(null)}>
+              Avbryt
+            </Button>
+            <Button variant="destructive" onClick={confirmDelete}>
+              Ta bort
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
+  );
+}
+
+// Edit Review Form Component
+function EditReviewForm({ 
+  review, 
+  onSave, 
+  onCancel 
+}: { 
+  review: BookReview; 
+  onSave: (updates: Partial<BookReview>) => void; 
+  onCancel: () => void; 
+}) {
+  const [formData, setFormData] = useState({
+    title: review.title,
+    author: review.author,
+    reviewText: review.reviewText || '',
+    rating: review.rating,
+    reviewerName: review.reviewerName || '',
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave(formData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <Label htmlFor="title">Titel</Label>
+        <Input
+          id="title"
+          value={formData.title}
+          onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+          className="bg-dark-elevated border-gray-600"
+          required
+        />
+      </div>
+      <div>
+        <Label htmlFor="author">Författare</Label>
+        <Input
+          id="author"
+          value={formData.author}
+          onChange={(e) => setFormData(prev => ({ ...prev, author: e.target.value }))}
+          className="bg-dark-elevated border-gray-600"
+          required
+        />
+      </div>
+      <div>
+        <Label htmlFor="reviewerName">Recensent</Label>
+        <Input
+          id="reviewerName"
+          value={formData.reviewerName}
+          onChange={(e) => setFormData(prev => ({ ...prev, reviewerName: e.target.value }))}
+          className="bg-dark-elevated border-gray-600"
+          required
+        />
+      </div>
+      <div>
+        <Label htmlFor="rating">Betyg</Label>
+        <Select 
+          value={formData.rating.toString()} 
+          onValueChange={(value) => setFormData(prev => ({ ...prev, rating: parseInt(value) }))}
+        >
+          <SelectTrigger className="bg-dark-elevated border-gray-600">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="1">1 stjärna</SelectItem>
+            <SelectItem value="2">2 stjärnor</SelectItem>
+            <SelectItem value="3">3 stjärnor</SelectItem>
+            <SelectItem value="4">4 stjärnor</SelectItem>
+            <SelectItem value="5">5 stjärnor</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div>
+        <Label htmlFor="reviewText">Recension</Label>
+        <Textarea
+          id="reviewText"
+          value={formData.reviewText}
+          onChange={(e) => setFormData(prev => ({ ...prev, reviewText: e.target.value }))}
+          className="bg-dark-elevated border-gray-600 min-h-[100px]"
+          placeholder="Skriv recension..."
+        />
+      </div>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Avbryt
+        </Button>
+        <Button type="submit" className="bg-accent-gold text-dark hover:bg-accent-gold/90">
+          Spara ändringar
+        </Button>
+      </DialogFooter>
+    </form>
   );
 }
