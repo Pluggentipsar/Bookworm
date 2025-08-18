@@ -103,18 +103,47 @@ export default function SubmitReview() {
       const response = await fetch(`/api/google-books/search?${searchParams}`);
       if (response.ok) {
         const data: GoogleBooksResponse = await response.json();
-        const books = data.items?.slice(0, 5) || [];
+        let books = data.items?.slice(0, 8) || [];
+        
+        // Sort books to prioritize those with covers and better matches
+        books = books.sort((a, b) => {
+          // Prioritize books with cover images
+          const aCover = a.volumeInfo.imageLinks ? 1 : 0;
+          const bCover = b.volumeInfo.imageLinks ? 1 : 0;
+          if (aCover !== bCover) return bCover - aCover;
+          
+          // Prioritize exact title matches
+          const titleLower = title.toLowerCase();
+          const aExactMatch = a.volumeInfo.title.toLowerCase() === titleLower ? 1 : 0;
+          const bExactMatch = b.volumeInfo.title.toLowerCase() === titleLower ? 1 : 0;
+          if (aExactMatch !== bExactMatch) return bExactMatch - aExactMatch;
+          
+          // Prioritize books with authors (actual novels vs books ABOUT the topic)
+          const aHasAuthor = a.volumeInfo.authors && a.volumeInfo.authors.length > 0 ? 1 : 0;
+          const bHasAuthor = b.volumeInfo.authors && b.volumeInfo.authors.length > 0 ? 1 : 0;
+          if (aHasAuthor !== bHasAuthor) return bHasAuthor - aHasAuthor;
+          
+          return 0;
+        });
+        
         setGoogleBookSuggestions(books);
         
-        // Auto-select first book if it's an exact title match and has a cover
-        if (books.length > 0 && !coverImagePath) {
-          const firstBook = books[0];
-          const titleMatch = firstBook.volumeInfo.title.toLowerCase().includes(title.toLowerCase()) ||
-                            title.toLowerCase().includes(firstBook.volumeInfo.title.toLowerCase());
+        // Auto-select only if there's a very good match and no existing data
+        if (books.length > 0 && !coverImagePath && !form.getValues("author")) {
+          const bestBook = books[0];
+          const titleLower = title.toLowerCase();
+          const bookTitleLower = bestBook.volumeInfo.title.toLowerCase();
           
-          if (titleMatch && firstBook.volumeInfo.imageLinks) {
-            // Automatically select the first matching book with any cover image
-            selectGoogleBook(firstBook, true);
+          // Only auto-select if it's an exact or very close match with authors and cover
+          const isExactMatch = bookTitleLower === titleLower || 
+                              bookTitleLower.includes(titleLower) || 
+                              titleLower.includes(bookTitleLower);
+          
+          if (isExactMatch && 
+              bestBook.volumeInfo.authors && 
+              bestBook.volumeInfo.authors.length > 0 && 
+              bestBook.volumeInfo.imageLinks) {
+            selectGoogleBook(bestBook, true);
           }
         }
       }
@@ -392,37 +421,55 @@ export default function SubmitReview() {
               </div>
             </div>
 
-            {/* Google Books Suggestions */}
-            {googleBookSuggestions.length > 0 && (
-              <div className="mt-6 p-4 bg-dark-surface rounded-lg" data-testid="google-books-suggestions">
-                <h4 className="text-sm font-medium mb-3">Förslag från Google Books:</h4>
-                <div className="space-y-2">
-                  {googleBookSuggestions.map((book) => (
-                    <button
-                      key={book.id}
-                      type="button"
-                      onClick={() => selectGoogleBook(book)}
-                      className="w-full text-left p-3 bg-dark hover:bg-dark-elevated rounded-lg transition-colors"
-                      data-testid={`google-book-${book.id}`}
-                    >
-                      <div className="flex items-center space-x-3">
-                        {book.volumeInfo.imageLinks?.thumbnail && (
-                          <img 
-                            src={book.volumeInfo.imageLinks.thumbnail} 
-                            alt="Bokframsida"
-                            className="w-12 h-16 object-cover rounded"
-                          />
-                        )}
-                        <div>
-                          <p className="font-medium">{book.volumeInfo.title}</p>
-                          {book.volumeInfo.authors && (
-                            <p className="text-text-secondary text-sm">Av {book.volumeInfo.authors[0]}</p>
-                          )}
-                        </div>
-                      </div>
-                    </button>
-                  ))}
+            {/* Google Books Suggestions - Always show when searching or have suggestions */}
+            {(googleBookSuggestions.length > 0 || isSearchingBooks) && (
+              <div className="mt-6 p-4 bg-dark-surface rounded-lg border border-gray-600" data-testid="google-books-suggestions">
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="text-sm font-medium">Förslag från Google Books:</h4>
+                  {googleBookSuggestions.length > 0 && (
+                    <span className="text-xs text-text-muted">{googleBookSuggestions.length} förslag</span>
+                  )}
                 </div>
+                
+                {isSearchingBooks ? (
+                  <div className="flex items-center justify-center py-4">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-accent-gold mr-2"></div>
+                    <span className="text-sm text-text-muted">Söker efter böcker...</span>
+                  </div>
+                ) : (
+                  <div className="max-h-80 overflow-y-auto space-y-2 pr-2 -mr-2">
+                    {googleBookSuggestions.map((book) => (
+                      <button
+                        key={book.id}
+                        type="button"
+                        onClick={() => selectGoogleBook(book)}
+                        className="w-full text-left p-3 bg-dark hover:bg-dark-elevated rounded-lg transition-colors border border-transparent hover:border-accent-gold/30"
+                        data-testid={`google-book-${book.id}`}
+                      >
+                        <div className="flex items-center space-x-3">
+                          {book.volumeInfo.imageLinks?.thumbnail ? (
+                            <img 
+                              src={book.volumeInfo.imageLinks.thumbnail} 
+                              alt="Bokframsida"
+                              className="w-12 h-16 object-cover rounded flex-shrink-0"
+                            />
+                          ) : (
+                            <div className="w-12 h-16 bg-dark-elevated rounded flex items-center justify-center text-xs flex-shrink-0">📚</div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <p className="font-medium text-sm truncate">{book.volumeInfo.title}</p>
+                            {book.volumeInfo.authors && (
+                              <p className="text-text-secondary text-xs truncate">Av {book.volumeInfo.authors.join(", ")}</p>
+                            )}
+                            {book.volumeInfo.publishedDate && (
+                              <p className="text-text-muted text-xs">{book.volumeInfo.publishedDate}</p>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
