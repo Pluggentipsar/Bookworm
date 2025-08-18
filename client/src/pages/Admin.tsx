@@ -376,7 +376,7 @@ export default function Admin() {
                 ${printSettings.includeFields.cover ? `
                   <div class="book-cover-section">
                     ${review.coverImagePath ? 
-                      `<img src="${review.coverImagePath}" alt="Bokframsida" class="book-cover" crossorigin="anonymous" loading="eager" style="-webkit-print-color-adjust: exact !important; color-adjust: exact !important; print-color-adjust: exact !important;" />` : 
+                      `<img src="${review.coverImagePath.includes('books.google') || review.coverImagePath.includes('googleusercontent.com') ? `/api/proxy-image?url=${encodeURIComponent(review.coverImagePath)}` : review.coverImagePath}" alt="Bokframsida" class="book-cover" crossorigin="anonymous" loading="eager" style="-webkit-print-color-adjust: exact !important; color-adjust: exact !important; print-color-adjust: exact !important;" />` : 
                       `<div class="book-cover-placeholder">
                         <div>
                           <div style="font-size: 18px; margin-bottom: 10px;">📚</div>

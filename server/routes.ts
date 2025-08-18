@@ -210,6 +210,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Image proxy endpoint for better print compatibility
+  app.get("/api/proxy-image", async (req, res) => {
+    try {
+      const { url } = req.query;
+      if (!url || typeof url !== 'string') {
+        return res.status(400).json({ error: "URL parameter is required" });
+      }
+
+      // Validate that it's a Google Books image URL
+      if (!url.includes('books.google') && !url.includes('googleusercontent.com')) {
+        return res.status(400).json({ error: "Invalid image source" });
+      }
+
+      const imageResponse = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+        }
+      });
+
+      if (!imageResponse.ok) {
+        throw new Error(`Failed to fetch image: ${imageResponse.status}`);
+      }
+
+      const contentType = imageResponse.headers.get('content-type') || 'image/jpeg';
+      const buffer = await imageResponse.arrayBuffer();
+
+      res.set({
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=86400', // Cache for 24 hours
+        'Content-Length': buffer.byteLength.toString()
+      });
+
+      res.send(Buffer.from(buffer));
+    } catch (error) {
+      console.error("Error proxying image:", error);
+      res.status(500).json({ error: "Failed to fetch image" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
