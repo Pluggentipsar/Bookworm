@@ -69,7 +69,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
   const nextBook = books[(currentIndex + 1) % books.length];
 
   return (
-    <div className="relative w-full h-full overflow-hidden" data-testid="book-carousel">
+    <div className="relative w-full min-h-screen md:h-full overflow-hidden" data-testid="book-carousel">
       {/* Futuristic Background with Spotlight */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-gradient-to-br from-[#0b0b0f] via-[#0f1118] to-[#0b0b0f]" />
@@ -86,7 +86,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
       </div>
 
       {/* Main Stage */}
-      <div className="relative w-full h-full flex items-center justify-center" style={{ perspective: '1600px' }}>
+      <div className="relative w-full h-full min-h-screen md:min-h-0 flex items-center justify-center pt-16 pb-20 md:pt-0 md:pb-0" style={{ perspective: '1600px' }}>
         
         {/* Ghost Previews (Side Covers) - Hidden on Mobile */}
         {books.length > 1 && (
@@ -157,6 +157,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
             className={cn(
               "relative mx-4 md:mx-16 my-4 md:my-8 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[22px] border border-white/6 shadow-2xl transition-all duration-900 z-20",
               "grid grid-cols-1 md:grid-cols-5 gap-4 md:gap-7 p-4 md:p-7",
+              "max-h-[calc(100vh-10rem)] md:max-h-none overflow-hidden",
               isTransitioning ? "opacity-0 scale-[0.98] blur-sm" : "opacity-100 scale-100 blur-0"
             )}
             style={{
@@ -171,7 +172,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
             {/* Book Cover */}
             <div className="col-span-1 md:col-span-2 relative mx-auto md:mx-0">
               <div 
-                className="relative rounded-[14px] overflow-hidden shadow-2xl aspect-[3/4.2] w-48 md:w-full max-w-sm"
+                className="relative rounded-[14px] overflow-hidden shadow-2xl aspect-[3/4.2] w-40 md:w-full max-w-sm"
                 style={{
                   boxShadow: '0 18px 50px rgba(0,0,0,0.6)',
                   transformStyle: 'preserve-3d'
@@ -319,7 +320,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
       </div>
 
       {/* Mobile Navigation Indicators */}
-      <div className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-30">
+      <div className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-30">
         {books.map((_, index) => (
           <button
             key={index}
