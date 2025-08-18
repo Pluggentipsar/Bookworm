@@ -1,14 +1,4 @@
-import { 
-  type BookReview, 
-  type InsertBookReview, 
-  type UpdateBookReview,
-  type User,
-  type UpsertUser,
-  users,
-  bookReviews as bookReviewsTable
-} from "@shared/schema";
-import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { type BookReview, type InsertBookReview, type UpdateBookReview } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -23,12 +13,6 @@ export interface IStorage {
   deleteBookReview(id: string): Promise<boolean>;
   searchBookReviews(query: string): Promise<BookReview[]>;
   sortBookReviews(reviews: BookReview[], sortBy: string): BookReview[];
-  
-  // User operations for teacher authentication
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: Omit<User, 'createdAt' | 'updatedAt'>): Promise<User>;
-  upsertUser(user: UpsertUser): Promise<User>;
 }
 
 export class MemStorage implements IStorage {
@@ -173,19 +157,6 @@ export class MemStorage implements IStorage {
         return sorted.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     }
   }
-
-  // User operations - not implemented in MemStorage
-  async getUser(id: string): Promise<User | undefined> {
-    throw new Error("User operations not supported in MemStorage");
-  }
-
-  async upsertUser(user: UpsertUser): Promise<User> {
-    throw new Error("User operations not supported in MemStorage");
-  }
 }
 
-// Use full database implementation
-
-import { DatabaseStorage } from "./databaseStorage";
-
-export const storage = new DatabaseStorage();
+export const storage = new MemStorage();

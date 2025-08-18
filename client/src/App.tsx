@@ -8,7 +8,6 @@ import Home from "@/pages/Home";
 import AllTips from "@/pages/AllTips";
 import SubmitReview from "@/pages/SubmitReview";
 import Admin from "@/pages/Admin";
-import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -19,7 +18,6 @@ function Router() {
         <Route path="/all-tips" component={AllTips} />
         <Route path="/submit-review" component={SubmitReview} />
         <Route path="/admin" component={Admin} />
-        <Route path="/login" component={Login} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
