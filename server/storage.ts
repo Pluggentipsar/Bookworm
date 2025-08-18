@@ -1,4 +1,4 @@
-import { type BookReview, type InsertBookReview, type UpdateBookReview } from "@shared/schema";
+import { type BookReview, type InsertBookReview, type UpdateBookReview, type User, type InsertUser } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -13,14 +13,22 @@ export interface IStorage {
   deleteBookReview(id: string): Promise<boolean>;
   searchBookReviews(query: string): Promise<BookReview[]>;
   sortBookReviews(reviews: BookReview[], sortBy: string): BookReview[];
+  
+  // User operations
+  getUser(id: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
 }
 
 export class MemStorage implements IStorage {
   private bookReviews: Map<string, BookReview>;
+  private users: Map<string, User>;
 
   constructor() {
     this.bookReviews = new Map();
+    this.users = new Map();
     this.seedData();
+    this.seedUsers();
   }
 
   private seedData() {
@@ -67,9 +75,24 @@ export class MemStorage implements IStorage {
         isApproved: true,
         isFeatured: index < 3, // First 3 are featured
         createdAt: new Date(),
+        reviewText: review.reviewText || null,
+        coverImagePath: review.coverImagePath || null,
+        googleBooksId: null,
       };
       this.bookReviews.set(bookReview.id, bookReview);
     });
+  }
+
+  private seedUsers() {
+    // Create default admin user: admin / admin123
+    // Password will be hashed properly when auth system is set up
+    const adminUser: User = {
+      id: randomUUID(),
+      username: "admin",
+      password: "admin123", // This will be hashed properly in production
+      createdAt: new Date(),
+    };
+    this.users.set(adminUser.id, adminUser);
   }
 
   async getBookReview(id: string): Promise<BookReview | undefined> {
@@ -107,9 +130,32 @@ export class MemStorage implements IStorage {
       isApproved: false,
       isFeatured: false,
       createdAt: new Date(),
+      reviewText: insertReview.reviewText || null,
+      coverImagePath: insertReview.coverImagePath || null,
+      googleBooksId: insertReview.googleBooksId || null,
     };
     this.bookReviews.set(id, bookReview);
     return bookReview;
+  }
+
+  // User methods
+  async getUser(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.username === username);
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = randomUUID();
+    const user: User = {
+      ...insertUser,
+      id,
+      createdAt: new Date(),
+    };
+    this.users.set(id, user);
+    return user;
   }
 
   async updateBookReview(id: string, updates: UpdateBookReview): Promise<BookReview | undefined> {

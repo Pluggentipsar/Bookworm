@@ -8,29 +8,37 @@ import Home from "@/pages/Home";
 import AllTips from "@/pages/AllTips";
 import SubmitReview from "@/pages/SubmitReview";
 import Admin from "@/pages/Admin";
+import LoginPage from "@/pages/login";
 import NotFound from "@/pages/not-found";
+import { AuthProvider } from "@/hooks/use-auth";
+import { ProtectedRoute } from "@/lib/protected-route";
 
 function Router() {
   return (
-    <Layout>
-      <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/all-tips" component={AllTips} />
-        <Route path="/submit-review" component={SubmitReview} />
-        <Route path="/admin" component={Admin} />
-        <Route component={NotFound} />
-      </Switch>
-    </Layout>
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/all-tips" component={AllTips} />
+      <Route path="/submit-review" component={SubmitReview} />
+      <Route path="/login">
+        <LoginPage />
+      </Route>
+      <ProtectedRoute path="/admin" component={Admin} />
+      <Route component={NotFound} />
+    </Switch>
   );
 }
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Layout>
+            <Router />
+          </Layout>
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

@@ -32,3 +32,19 @@ export const updateBookReviewSchema = createInsertSchema(bookReviews).omit({
 export type InsertBookReview = z.infer<typeof insertBookReviewSchema>;
 export type UpdateBookReview = z.infer<typeof updateBookReviewSchema>;
 export type BookReview = typeof bookReviews.$inferSelect;
+
+// Users table for authentication
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+  createdAt: timestamp("created_at").default(sql`now()`).notNull(),
+});
+
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;

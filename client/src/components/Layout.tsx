@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, Menu, X } from "lucide-react";
+import { BookOpen, Menu, X, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -11,6 +12,11 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [location] = useLocation();
+  const { user, logoutMutation } = useAuth();
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
 
   const navigation = [
     { name: "Hem", href: "/", testId: "nav-home" },
@@ -59,17 +65,46 @@ export default function Layout({ children }: LayoutProps) {
                   Lämna boktips
                 </span>
               </Link>
-              <Link href="/admin">
-                <span
-                  className={cn(
-                    "hover:text-accent-gold transition-colors duration-300 cursor-pointer text-white",
-                    isActive("/admin") && "text-accent-gold"
-                  )}
-                  data-testid="nav-admin"
-                >
-                  Admin
-                </span>
-              </Link>
+              {user ? (
+                <>
+                  <Link href="/admin">
+                    <span
+                      className={cn(
+                        "hover:text-accent-gold transition-colors duration-300 cursor-pointer text-white",
+                        isActive("/admin") && "text-accent-gold"
+                      )}
+                      data-testid="nav-admin"
+                    >
+                      Admin
+                    </span>
+                  </Link>
+                  <div className="flex items-center space-x-2 text-text-secondary">
+                    <User className="h-4 w-4" />
+                    <span className="text-sm">{user.username}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleLogout}
+                      className="text-text-secondary hover:text-accent-gold p-2"
+                      data-testid="logout-btn"
+                    >
+                      <LogOut className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <Link href="/login">
+                  <span
+                    className={cn(
+                      "hover:text-accent-gold transition-colors duration-300 cursor-pointer text-white",
+                      isActive("/login") && "text-accent-gold"
+                    )}
+                    data-testid="nav-login"
+                  >
+                    Logga in
+                  </span>
+                </Link>
+              )}
             </div>
             
             {/* Mobile Menu Button */}
@@ -112,18 +147,53 @@ export default function Layout({ children }: LayoutProps) {
                     Lämna boktips
                   </span>
                 </Link>
-                <Link href="/admin">
-                  <span
-                    className={cn(
-                      "block px-4 py-2 text-base hover:text-accent-gold transition-colors duration-300 cursor-pointer text-white",
-                      isActive("/admin") && "text-accent-gold"
-                    )}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    data-testid="mobile-nav-admin"
-                  >
-                    Admin
-                  </span>
-                </Link>
+{user ? (
+                  <>
+                    <Link href="/admin">
+                      <span
+                        className={cn(
+                          "block px-4 py-2 text-base hover:text-accent-gold transition-colors duration-300 cursor-pointer text-white",
+                          isActive("/admin") && "text-accent-gold"
+                        )}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        data-testid="mobile-nav-admin"
+                      >
+                        Admin
+                      </span>
+                    </Link>
+                    <div className="px-4 py-2 flex items-center justify-between text-text-secondary">
+                      <div className="flex items-center space-x-2">
+                        <User className="h-4 w-4" />
+                        <span className="text-sm">{user.username}</span>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          handleLogout();
+                          setIsMobileMenuOpen(false);
+                        }}
+                        className="text-text-secondary hover:text-accent-gold p-2"
+                        data-testid="mobile-logout-btn"
+                      >
+                        <LogOut className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <Link href="/login">
+                    <span
+                      className={cn(
+                        "block px-4 py-2 text-base hover:text-accent-gold transition-colors duration-300 cursor-pointer text-white",
+                        isActive("/login") && "text-accent-gold"
+                      )}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      data-testid="mobile-nav-login"
+                    >
+                      Logga in
+                    </span>
+                  </Link>
+                )}
               </div>
             </div>
           )}
