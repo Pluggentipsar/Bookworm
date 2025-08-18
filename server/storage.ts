@@ -1,5 +1,7 @@
-import { type BookReview, type InsertBookReview, type UpdateBookReview, type User, type InsertUser } from "@shared/schema";
+import { type BookReview, type InsertBookReview, type UpdateBookReview, type User, type InsertUser, bookReviews, users } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq, desc, and, ilike, or } from "drizzle-orm";
 
 export interface IStorage {
   // Book Review operations
@@ -207,4 +209,177 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Database storage implementation
+export class DatabaseStorage implements IStorage {
+  constructor() {
+    this.initializeDatabase();
+  }
+
+  private async initializeDatabase() {
+    // Seed initial data if tables are empty
+    const existingReviews = await db.select().from(bookReviews).limit(1);
+    const existingUsers = await db.select().from(users).limit(1);
+    
+    if (existingReviews.length === 0) {
+      await this.seedData();
+    }
+    
+    if (existingUsers.length === 0) {
+      await this.seedUsers();
+    }
+  }
+
+  private async seedData() {
+    const seedReviews: InsertBookReview[] = [
+      {
+        title: "Den Sista Sanningen",
+        author: "Maria Andersson", 
+        reviewerName: "Emma, 9B",
+        rating: 5,
+        reviewText: "En otroligt gripande berättelse som fick mig att läsa hela natten. Rekommenderas varmt!",
+        coverImagePath: null,
+      },
+      {
+        title: "Mysteriet på Gotland",
+        author: "Lars Kepler",
+        reviewerName: "Alex, 8A",
+        rating: 4,
+        reviewText: "Spännande från första sidan till sista. Perfekt för mysterieälskare!",
+        coverImagePath: null,
+      },
+      {
+        title: "Rymdens Mysterier", 
+        author: "Neil deGrasse Tyson",
+        reviewerName: "Marcus, 7B",
+        rating: 5,
+        reviewText: "Lär dig om universum på ett enkelt och roligt sätt. Fascinerande läsning!",
+        coverImagePath: null,
+      },
+      {
+        title: "1920-talets Stockholm",
+        author: "Karin Alvtegen",
+        reviewerName: "Sofia, 9C", 
+        rating: 5,
+        reviewText: "Fantastisk skildring av Stockholm på 20-talet. Historien kommer levande!",
+        coverImagePath: null,
+      }
+    ];
+
+    for (let i = 0; i < seedReviews.length; i++) {
+      const review = seedReviews[i];
+      await db.insert(bookReviews).values({
+        ...review,
+        isApproved: true,
+        isFeatured: i < 3, // First 3 are featured
+      });
+    }
+  }
+
+  private async seedUsers() {
+    // Create default admin user: admin / TTC2024!Admin
+    const hashedPassword = "9738b66ee832cdbe09d3f9d34ca4608d6f8d17c9e1d4e16983090c17bead37b7b56d41d5c263045ff7cf74f24cbebc15bfd858e16a45c0c239eac974e48fd944.4239a589e7c80e53ebd537b48df8b345";
+    
+    await db.insert(users).values({
+      username: "admin",
+      password: hashedPassword,
+    });
+  }
+
+  async getBookReview(id: string): Promise<BookReview | undefined> {
+    const [review] = await db.select().from(bookReviews).where(eq(bookReviews.id, id));
+    return review || undefined;
+  }
+
+  async getAllBookReviews(): Promise<BookReview[]> {
+    return await db.select().from(bookReviews).orderBy(desc(bookReviews.createdAt));
+  }
+
+  async getApprovedBookReviews(): Promise<BookReview[]> {
+    return await db.select().from(bookReviews)
+      .where(eq(bookReviews.isApproved, true))
+      .orderBy(desc(bookReviews.createdAt));
+  }
+
+  async getPendingBookReviews(): Promise<BookReview[]> {
+    return await db.select().from(bookReviews)
+      .where(eq(bookReviews.isApproved, false))
+      .orderBy(desc(bookReviews.createdAt));
+  }
+
+  async getFeaturedBookReviews(): Promise<BookReview[]> {
+    return await db.select().from(bookReviews)
+      .where(and(eq(bookReviews.isFeatured, true), eq(bookReviews.isApproved, true)))
+      .orderBy(desc(bookReviews.createdAt));
+  }
+
+  async createBookReview(review: InsertBookReview): Promise<BookReview> {
+    const [newReview] = await db.insert(bookReviews).values({
+      ...review,
+      isApproved: false,
+      isFeatured: false,
+    }).returning();
+    return newReview;
+  }
+
+  async updateBookReview(id: string, updates: UpdateBookReview): Promise<BookReview | undefined> {
+    const [updated] = await db.update(bookReviews)
+      .set(updates)
+      .where(eq(bookReviews.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteBookReview(id: string): Promise<boolean> {
+    const result = await db.delete(bookReviews).where(eq(bookReviews.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  async searchBookReviews(query: string): Promise<BookReview[]> {
+    return await db.select().from(bookReviews)
+      .where(
+        or(
+          ilike(bookReviews.title, `%${query}%`),
+          ilike(bookReviews.author, `%${query}%`),
+          ilike(bookReviews.reviewerName, `%${query}%`),
+          ilike(bookReviews.reviewText, `%${query}%`)
+        )
+      )
+      .orderBy(desc(bookReviews.createdAt));
+  }
+
+  sortBookReviews(reviews: BookReview[], sortBy: string): BookReview[] {
+    const sorted = [...reviews];
+    
+    switch (sortBy) {
+      case 'rating-high':
+        return sorted.sort((a, b) => b.rating - a.rating);
+      case 'rating-low':
+        return sorted.sort((a, b) => a.rating - b.rating);
+      case 'author':
+        return sorted.sort((a, b) => a.author.localeCompare(b.author));
+      case 'title':
+        return sorted.sort((a, b) => a.title.localeCompare(b.title));
+      case 'newest':
+      default:
+        return sorted.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    }
+  }
+
+  // User methods
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const [newUser] = await db.insert(users).values(user).returning();
+    return newUser;
+  }
+}
+
+export const storage = new DatabaseStorage();

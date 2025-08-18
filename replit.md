@@ -39,10 +39,11 @@ Preferred communication style: Simple, everyday language.
 - **Middleware**: Request logging, JSON parsing, and error handling
 
 ## Data Management
-- **Database Schema**: PostgreSQL schema using Drizzle ORM with book reviews table
-- **Memory Storage**: Development storage implementation with seeded data
+- **Database Schema**: PostgreSQL schema using Drizzle ORM with book reviews and users tables
+- **Database Storage**: PostgreSQL-based storage implementation with persistent data
 - **Data Validation**: Zod schemas for runtime type checking and validation
 - **State Management**: Server state managed by TanStack Query with optimistic updates
+- **Data Persistence**: All book reviews and user data now persists between server restarts
 
 ## File Upload System
 - **Google Cloud Storage**: Cloud storage integration for book cover images
