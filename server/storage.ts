@@ -84,9 +84,9 @@ export class MemStorage implements IStorage {
   }
 
   private seedUsers() {
-    // Create default admin user: admin / admin123
-    // Pre-hashed password for "admin123"
-    const hashedPassword = "ff6636cf9c72ae50ba3c6198f5bd16465850bd18d50e789320aa2bee5d2b7cf5d1bc9e0ade88d8a6245dc13124a3600fbc8066eaea92aa814c037b7d4c719dc5.dab11e24dc93c82fc8000602d686f423";
+    // Create default admin user: admin / TTC2024!Admin
+    // Pre-hashed password for "TTC2024!Admin" - mer säkert lösenord
+    const hashedPassword = "9738b66ee832cdbe09d3f9d34ca4608d6f8d17c9e1d4e16983090c17bead37b7b56d41d5c263045ff7cf74f24cbebc15bfd858e16a45c0c239eac974e48fd944.4239a589e7c80e53ebd537b48df8b345";
     
     const adminUser: User = {
       id: randomUUID(),

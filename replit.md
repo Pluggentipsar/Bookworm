@@ -6,6 +6,10 @@ This is a Swedish book review platform called "TTC:s Boktips" that allows studen
 
 Preferred communication style: Simple, everyday language.
 
+## Security Requirements
+- Admin login credentials updated to stronger password: admin / TTC2024!Admin (replacing previous admin123)
+- User requested more secure authentication for admin access
+
 ## Privacy Requirements
 - Student names (reviewerName) should only be visible in the admin panel
 - Public-facing carousel and book listings should not display student reviewer names
