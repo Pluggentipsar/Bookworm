@@ -111,7 +111,7 @@ export default function LoginPage() {
                           value={loginForm.password}
                           onChange={(e) => setLoginForm(prev => ({ ...prev, password: e.target.value }))}
                           className="bg-dark-elevated border-gray-600 text-white"
-                          placeholder="admin123"
+                          placeholder="Ange lösenord"
                           required
                           data-testid="login-password"
                         />
@@ -179,9 +179,7 @@ export default function LoginPage() {
               </TabsContent>
             </Tabs>
 
-            <div className="text-center text-sm text-text-secondary">
-              <p>Standard inloggning: <strong>admin</strong> / <strong>admin123</strong></p>
-            </div>
+
           </div>
         </div>
 
