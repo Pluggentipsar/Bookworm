@@ -40,7 +40,7 @@ export function setupAuth(app: Express) {
     store: new PostgresSessionStore({ 
       pool, 
       createTableIfMissing: true,
-      errorLog: () => {} // Suppress session table creation errors
+      errorLog: () => {} // Suppress all session store errors
     }),
     cookie: {
       secure: false, // Set to true in production with HTTPS

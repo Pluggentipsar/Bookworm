@@ -85,11 +85,13 @@ export class MemStorage implements IStorage {
 
   private seedUsers() {
     // Create default admin user: admin / admin123
-    // Password will be hashed properly when auth system is set up
+    // Pre-hashed password for "admin123"
+    const hashedPassword = "ff6636cf9c72ae50ba3c6198f5bd16465850bd18d50e789320aa2bee5d2b7cf5d1bc9e0ade88d8a6245dc13124a3600fbc8066eaea92aa814c037b7d4c719dc5.dab11e24dc93c82fc8000602d686f423";
+    
     const adminUser: User = {
       id: randomUUID(),
       username: "admin",
-      password: "admin123", // This will be hashed properly in production
+      password: hashedPassword,
       createdAt: new Date(),
     };
     this.users.set(adminUser.id, adminUser);
