@@ -108,8 +108,8 @@ export default function BookCarousel({ books }: BookCarouselProps) {
           <ChevronLeft className="w-6 h-6 text-white" />
         </button>
 
-        {/* Books Display - Compact Hero Layout */}
-        <div className="flex items-center justify-center relative z-50" style={{ height: '320px', paddingTop: '20px', paddingBottom: '20px' }}>
+        {/* Books Display - Optimized Hero Layout */}
+        <div className="flex items-center justify-center relative z-50" style={{ height: '360px', paddingTop: '20px', paddingBottom: '20px' }}>
           {getVisibleBooks().map(({ book, index, position }) => {
             const isActive = position === 0;
             const wasActive = index === previousIndex;
@@ -159,25 +159,26 @@ export default function BookCarousel({ books }: BookCarouselProps) {
                       alt={`Omslag för ${book.title}`}
                       className={cn(
                         "object-cover rounded-xl transition-all duration-500 shadow-2xl",
-                        isActive ? "book-cover-shadow-active w-48 h-72" : "book-cover-shadow w-32 h-48"
+                        isActive ? "book-cover-shadow-active w-56 h-80" : "book-cover-shadow w-36 h-52"
                       )}
                       style={{
                         borderRadius: isActive ? '12px' : '8px',
                         border: isActive ? '2px solid rgba(255, 215, 0, 0.6)' : '1px solid rgba(255, 255, 255, 0.1)',
-                        objectPosition: 'center center'
+                        objectPosition: 'center center',
+                        objectFit: 'cover'
                       }}
                     />
                   ) : (
                     <div className={cn(
                       "bg-gradient-to-br from-dark-surface to-dark-elevated rounded-xl flex items-center justify-center transition-all duration-500 shadow-2xl",
-                      isActive ? "book-cover-shadow-active w-48 h-72" : "book-cover-shadow w-32 h-48"
+                      isActive ? "book-cover-shadow-active w-56 h-80" : "book-cover-shadow w-36 h-52"
                     )} style={{
                       border: isActive ? '2px solid rgba(255, 215, 0, 0.6)' : '1px solid rgba(255, 255, 255, 0.1)'
                     }}>
-                      <div className="text-center p-3">
-                        <div className={cn("mb-2 opacity-50", isActive ? "text-4xl" : "text-2xl")}>📚</div>
-                        <h4 className={cn("font-bold mb-1", isActive ? "text-sm" : "text-xs")}>{book.title}</h4>
-                        <p className={cn("text-text-secondary", isActive ? "text-xs" : "text-[10px]")}>{book.author}</p>
+                      <div className="text-center p-4">
+                        <div className={cn("mb-3 opacity-50", isActive ? "text-5xl" : "text-3xl")}>📚</div>
+                        <h4 className={cn("font-bold mb-2", isActive ? "text-base" : "text-sm")}>{book.title}</h4>
+                        <p className={cn("text-text-secondary", isActive ? "text-sm" : "text-xs")}>{book.author}</p>
                       </div>
                     </div>
                   )}
@@ -250,30 +251,31 @@ export default function BookCarousel({ books }: BookCarouselProps) {
             av {currentBook.author}
           </p>
           
-          {/* Rating and Review in Horizontal Layout */}
-          <div className="flex flex-col md:flex-row items-center justify-center gap-6 mb-6">
-            {/* Rating - Compact */}
-            <div className="bg-dark-surface/60 backdrop-blur-lg rounded-xl px-6 py-3 border border-accent-gold/20">
+          {/* Rating - Prominent Display */}
+          <div className="flex justify-center mb-6">
+            <div className="bg-dark-surface/70 backdrop-blur-lg rounded-xl px-8 py-4 border border-accent-gold/30 shadow-lg">
               <StarRating 
                 rating={currentBook.rating} 
                 readonly 
-                size="md"
-                className="justify-center mb-1"
+                size="lg"
+                className="justify-center mb-2 scale-125"
               />
-              <p className="text-lg font-bold text-accent-gold">
-                {currentBook.rating}/5
+              <p className="text-xl font-bold text-accent-gold text-center">
+                {currentBook.rating}/5 stjärnor
               </p>
             </div>
-            
-            {/* Review Text - Inline */}
-            {currentBook.reviewText && (
-              <div className="bg-black/30 backdrop-blur-lg rounded-xl px-6 py-3 border border-white/10 max-w-2xl">
-                <blockquote className="text-lg text-gray-100 leading-relaxed font-medium italic" data-testid="book-review">
-                  "{currentBook.reviewText}"
-                </blockquote>
-              </div>
-            )}
           </div>
+          
+          {/* Review Text - Full Width and Prominent */}
+          {currentBook.reviewText && (
+            <div className="bg-black/40 backdrop-blur-xl rounded-2xl px-8 py-6 border border-white/10 mb-6 shadow-2xl max-w-3xl mx-auto">
+              <blockquote className="text-xl text-gray-100 leading-relaxed font-medium text-center" data-testid="book-review">
+                <span className="text-3xl text-accent-gold leading-none">"</span>
+                <span className="italic">{currentBook.reviewText}</span>
+                <span className="text-3xl text-accent-gold leading-none">"</span>
+              </blockquote>
+            </div>
+          )}
           
           {/* Reviewer - Compact */}
           <div className="inline-flex items-center bg-dark-elevated/40 backdrop-blur-lg rounded-full px-4 py-2 border border-accent-gold/15" data-testid="book-reviewer">
