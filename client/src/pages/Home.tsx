@@ -8,10 +8,11 @@ export default function Home() {
   });
 
   return (
-    <main className="pt-16 bg-black min-h-screen overflow-hidden" data-testid="home-page">
-      {/* Header Section - Fixed at top */}
-      <section className="relative">
-        <div className="max-w-7xl mx-auto px-4 text-center pt-8 pb-6">
+    <main className="pt-16 bg-black min-h-screen" data-testid="home-page">
+      {/* Single unified section with header and carousel */}
+      <section className="relative min-h-screen flex flex-col">
+        {/* Header content - always visible */}
+        <div className="max-w-7xl mx-auto px-4 text-center pt-8 pb-4 flex-shrink-0">
           <h1 className="text-4xl md:text-5xl font-bold mb-2 text-white" data-testid="hero-title">
             TTC:s Boktips
             <span className="text-accent-gold"> ⭐</span>
@@ -23,18 +24,20 @@ export default function Home() {
             Utforska boktips från våra elever och hitta din nästa spännande läsupplevelse
           </p>
         </div>
-      </section>
-      
-      {/* Carousel Section - Flexible height */}
-      <section className="relative flex-1">
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="max-w-7xl mx-auto w-full">
+        
+        {/* Carousel content - flexible space */}
+        <div className="flex-1 flex items-center justify-center min-h-0">
+          <div className="max-w-7xl mx-auto w-full px-4">
             {isLoading ? (
               <div className="flex justify-center items-center py-20" data-testid="carousel-loading">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent-gold"></div>
               </div>
-            ) : (
+            ) : featuredBooks.length > 0 ? (
               <BookCarousel books={featuredBooks} />
+            ) : (
+              <div className="text-center py-20 text-gray-400" data-testid="no-books">
+                <p>Inga bokrecensioner att visa</p>
+              </div>
             )}
           </div>
         </div>

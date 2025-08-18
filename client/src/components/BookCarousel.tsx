@@ -69,9 +69,9 @@ export default function BookCarousel({ books }: BookCarouselProps) {
   const nextBook = books[(currentIndex + 1) % books.length];
 
   return (
-    <div className="relative w-full min-h-screen md:h-full overflow-hidden" data-testid="book-carousel">
+    <div className="relative w-full h-[70vh] md:h-[80vh] overflow-hidden" data-testid="book-carousel">
       {/* Futuristic Background with Spotlight */}
-      <div className="fixed inset-0 pointer-events-none">
+      <div className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-gradient-to-br from-[#0b0b0f] via-[#0f1118] to-[#0b0b0f]" />
         <div 
           className="absolute inset-0 opacity-30 mix-blend-screen"
