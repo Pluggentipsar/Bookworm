@@ -108,18 +108,18 @@ export default function BookCarousel({ books }: BookCarouselProps) {
           <ChevronLeft className="w-6 h-6 text-white" />
         </button>
 
-        {/* Books Display */}
-        <div className="flex items-center justify-center space-x-6 perspective-1000 relative z-50" style={{ height: '550px', paddingTop: '50px', paddingBottom: '50px' }}>
+        {/* Books Display - Enhanced Layout */}
+        <div className="flex items-center justify-center relative z-50" style={{ height: '600px', paddingTop: '40px', paddingBottom: '40px' }}>
           {getVisibleBooks().map(({ book, index, position }) => {
             const isActive = position === 0;
             const wasActive = index === previousIndex;
-            const scale = isActive ? 1.2 : position === -1 || position === 1 ? 0.85 : 0.7;
-            const opacity = isActive ? 1 : position === -1 || position === 1 ? 0.8 : 0.5;
+            const scale = isActive ? 1.3 : position === -1 || position === 1 ? 0.9 : 0.7;
+            const opacity = isActive ? 1 : position === -1 || position === 1 ? 0.85 : 0.6;
             const zIndex = isActive ? 100 : 50 - Math.abs(position);
-            const rotateY = isActive ? 0 : position * 12;
-            const translateX = position * 30;
-            const translateY = isActive ? -15 : Math.abs(position) * 8;
-            const translateZ = isActive ? 0 : -Math.abs(position) * 40;
+            const rotateY = isActive ? 0 : position * 15;
+            const translateX = position * 200;
+            const translateY = isActive ? -20 : Math.abs(position) * 10;
+            const translateZ = isActive ? 50 : -Math.abs(position) * 60;
             
             // Determine animation class
             let animationClass = '';
@@ -135,7 +135,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
               <div
                 key={`${book.id}-${position}`}
                 className={cn(
-                  "cursor-pointer carousel-book relative transform-gpu",
+                  "absolute cursor-pointer carousel-book transform-gpu",
                   isActive && "active",
                   animationClass
                 )}
@@ -143,8 +143,11 @@ export default function BookCarousel({ books }: BookCarouselProps) {
                   transform: `scale(${scale}) translateX(${translateX}px) translateY(${translateY}px) translateZ(${translateZ}px) rotateY(${rotateY}deg)`,
                   opacity,
                   zIndex,
-                  filter: isActive ? 'none' : 'grayscale(100%) brightness(0.5) blur(2px)',
-                  transition: animationClass ? 'none' : 'all 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                  left: '50%',
+                  top: '50%',
+                  marginLeft: '-100px',
+                  marginTop: '-200px',
+                  transition: animationClass ? 'none' : 'all 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
                 }}
                 onClick={() => goToSlide(index)}
                 data-testid={`carousel-book-${index}`}
@@ -155,24 +158,26 @@ export default function BookCarousel({ books }: BookCarouselProps) {
                       src={book.coverImagePath}
                       alt={`Omslag för ${book.title}`}
                       className={cn(
-                        "w-64 h-96 object-cover rounded-xl transition-all duration-500 shadow-2xl",
-                        isActive ? "book-cover-shadow-active" : "book-cover-shadow"
+                        "object-cover rounded-2xl transition-all duration-700 shadow-2xl",
+                        isActive ? "book-cover-shadow-active w-80 h-[480px]" : "book-cover-shadow w-48 h-72"
                       )}
                       style={{
-                        borderRadius: '12px',
-                        border: isActive ? '2px solid rgba(255, 215, 0, 0.5)' : 'none'
+                        borderRadius: isActive ? '16px' : '12px',
+                        border: isActive ? '3px solid rgba(255, 215, 0, 0.7)' : '1px solid rgba(255, 255, 255, 0.1)',
+                        objectPosition: 'center center'
                       }}
                     />
                   ) : (
                     <div className={cn(
-                      "w-64 h-96 bg-dark-surface rounded-xl flex items-center justify-center transition-all duration-500 shadow-2xl",
-                      isActive ? "book-cover-shadow-active" : "book-cover-shadow"
+                      "bg-gradient-to-br from-dark-surface to-dark-elevated rounded-2xl flex items-center justify-center transition-all duration-700 shadow-2xl",
+                      isActive ? "book-cover-shadow-active w-80 h-[480px]" : "book-cover-shadow w-48 h-72"
                     )} style={{
-                      border: isActive ? '2px solid rgba(255, 215, 0, 0.5)' : 'none'
+                      border: isActive ? '3px solid rgba(255, 215, 0, 0.7)' : '1px solid rgba(255, 255, 255, 0.1)'
                     }}>
-                      <div className="text-center p-4">
-                        <h4 className="font-semibold text-sm mb-2">{book.title}</h4>
-                        <p className="text-text-secondary text-xs">{book.author}</p>
+                      <div className="text-center p-6">
+                        <div className="text-6xl mb-4 opacity-50">📚</div>
+                        <h4 className={cn("font-bold mb-2", isActive ? "text-lg" : "text-sm")}>{book.title}</h4>
+                        <p className={cn("text-text-secondary", isActive ? "text-base" : "text-xs")}>{book.author}</p>
                       </div>
                     </div>
                   )}
@@ -180,10 +185,11 @@ export default function BookCarousel({ books }: BookCarouselProps) {
                   {/* Enhanced glow effects for active book */}
                   {isActive && (
                     <>
-                      <div className="absolute inset-0 rounded-xl bg-gradient-to-t from-accent-gold/30 via-transparent to-accent-gold/10 opacity-60 pointer-events-none animate-pulse-subtle" />
-                      <div className="absolute -inset-2 rounded-xl bg-gradient-to-r from-transparent via-accent-gold/20 to-transparent opacity-40 pointer-events-none blur-sm" style={{
-                        animation: 'floatEffect 4s ease-in-out infinite'
+                      <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-accent-gold/40 via-transparent to-accent-gold/20 opacity-70 pointer-events-none animate-pulse-subtle" />
+                      <div className="absolute -inset-4 rounded-2xl bg-gradient-to-r from-transparent via-accent-gold/30 to-transparent opacity-50 pointer-events-none blur-xl" style={{
+                        animation: 'floatEffect 5s ease-in-out infinite'
                       }} />
+                      <div className="absolute -inset-6 rounded-2xl bg-accent-gold/10 opacity-60 pointer-events-none blur-2xl animate-pulse-subtle" />
                     </>
                   )}
                 </div>
@@ -208,37 +214,76 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         </button>
       </div>
 
-      {/* Active Book Info */}
+      {/* Enhanced Book Info Display for School Screen */}
       {currentBook && (
         <div 
           className={cn(
-            "mt-12 text-center max-w-2xl mx-auto transition-all duration-1000",
-            "transform",
-            isTransitioning ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"
+            "mt-16 text-center max-w-5xl mx-auto transition-all duration-1000",
+            "transform px-8",
+            isTransitioning ? "opacity-0 translate-y-8" : "opacity-100 translate-y-0"
           )} 
           data-testid="carousel-info"
           key={currentBook.id}
         >
-          <h3 className="text-3xl font-bold text-white mb-3 transition-all duration-500">
-            {currentBook.title}
+          {/* Book Title - Large and Bold with Enhanced Effects */}
+          <h3 className="text-6xl font-black mb-6 transition-all duration-700 leading-tight relative">
+            <span 
+              className="bg-gradient-to-r from-white via-accent-gold via-white via-accent-gold to-white bg-clip-text text-transparent bg-[length:200%_100%]"
+              style={{
+                animation: 'shimmerText 3s ease-in-out infinite, breatheGlow 4s ease-in-out infinite'
+              }}
+            >
+              {currentBook.title}
+            </span>
+            <div className="absolute inset-0 bg-gradient-to-r from-white via-accent-gold to-white bg-clip-text text-transparent opacity-30 blur-sm -z-10">
+              {currentBook.title}
+            </div>
           </h3>
-          <p className="text-xl text-gray-300 mb-6 transition-all duration-500">
+          
+          {/* Author - Prominent with Glow */}
+          <p 
+            className="text-3xl text-accent-gold font-semibold mb-8 transition-all duration-700 tracking-wide relative"
+            style={{
+              textShadow: '0 0 20px rgba(255, 215, 0, 0.5), 0 0 40px rgba(255, 215, 0, 0.3)',
+              animation: 'breatheGlow 5s ease-in-out infinite'
+            }}
+          >
             av {currentBook.author}
           </p>
           
-          <div className="mb-8 transform transition-all duration-700 delay-100">
-            <StarRating rating={currentBook.rating} readonly size="lg" className="justify-center" />
+          {/* Rating - Large and Glowing */}
+          <div className="flex justify-center mb-12">
+            <div className="bg-dark-surface/80 backdrop-blur-lg rounded-2xl p-6 border border-accent-gold/30">
+              <StarRating 
+                rating={currentBook.rating} 
+                readonly 
+                size="lg"
+                className="scale-150 justify-center"
+              />
+              <p className="text-2xl font-bold text-accent-gold mt-4">
+                {currentBook.rating}/5 stjärnor
+              </p>
+            </div>
           </div>
           
+          {/* Review Text - Large and Readable */}
           {currentBook.reviewText && (
-            <p className="text-lg text-gray-200 leading-relaxed mb-8 italic transition-all duration-500 delay-200" data-testid="book-review">
-              "{currentBook.reviewText}"
-            </p>
+            <div className="bg-black/40 backdrop-blur-xl rounded-3xl p-12 border border-white/10 mb-8 shadow-2xl">
+              <blockquote className="text-2xl text-gray-100 leading-relaxed max-w-4xl mx-auto font-medium" data-testid="book-review">
+                <span className="text-4xl text-accent-gold leading-none">"</span>
+                {currentBook.reviewText}
+                <span className="text-4xl text-accent-gold leading-none">"</span>
+              </blockquote>
+            </div>
           )}
           
-          <p className="text-gray-400 transition-all duration-500 delay-300" data-testid="book-reviewer">
-            - {currentBook.reviewerName}
-          </p>
+          {/* Reviewer - Stylish Attribution */}
+          <div className="inline-flex items-center bg-dark-elevated/60 backdrop-blur-lg rounded-full px-8 py-4 border border-accent-gold/20" data-testid="book-reviewer">
+            <div className="w-3 h-3 bg-accent-gold rounded-full mr-4 animate-pulse"></div>
+            <p className="text-xl text-gray-300 font-medium">
+              Recenserad av <span className="text-accent-gold font-semibold">{currentBook.reviewerName}</span>
+            </p>
+          </div>
         </div>
       )}
 

@@ -461,8 +461,8 @@ export default function SubmitReview() {
                             {book.volumeInfo.authors && (
                               <p className="text-text-secondary text-xs truncate">Av {book.volumeInfo.authors.join(", ")}</p>
                             )}
-                            {book.volumeInfo.publishedDate && (
-                              <p className="text-text-muted text-xs">{book.volumeInfo.publishedDate}</p>
+                            {(book.volumeInfo as any).publishedDate && (
+                              <p className="text-text-muted text-xs">{(book.volumeInfo as any).publishedDate}</p>
                             )}
                           </div>
                         </div>
