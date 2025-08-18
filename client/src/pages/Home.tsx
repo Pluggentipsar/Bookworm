@@ -21,7 +21,7 @@ export default function Home() {
         />
         <div className="absolute inset-0 bg-black/70" />
         {/* Header content - always visible */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 text-center pt-8 pb-4 flex-shrink-0">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 text-center pt-8 pb-2 flex-shrink-0">
           <div className="text-3xl md:text-4xl lg:text-5xl font-black leading-tight text-white mb-4" data-testid="tagline">
             Boktips som <span className="text-accent-gold font-black">rullar</span>
           </div>
@@ -59,7 +59,7 @@ export default function Home() {
         </div>
         
         {/* Carousel content - flexible space */}
-        <div className="relative z-10 flex-1 flex items-center justify-center min-h-0">
+        <div className="relative z-10 flex-1 flex items-center justify-center min-h-0 pt-2">
           <div className="max-w-7xl mx-auto w-full px-4">
             {isLoading ? (
               <div className="flex justify-center items-center py-20" data-testid="carousel-loading">
