@@ -13,10 +13,10 @@ export default function Home() {
       <section className="relative min-h-screen flex flex-col">
         {/* Header content - always visible */}
         <div className="max-w-7xl mx-auto px-4 text-center pt-8 pb-4 flex-shrink-0">
-          <div className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-white" data-testid="tagline">
-            Boktips som <span className="text-accent-gold font-semibold">rullar</span>
+          <div className="text-3xl md:text-4xl lg:text-5xl font-black leading-tight text-white mb-4" data-testid="tagline">
+            Boktips som <span className="text-accent-gold font-black">rullar</span>
           </div>
-          <p className="text-lg md:text-xl text-gray-300 mb-6 max-w-2xl mx-auto" data-testid="hero-subtitle">
+          <p className="text-base md:text-lg lg:text-xl text-[#a7a7b0] mb-6 max-w-2xl mx-auto" data-testid="hero-subtitle">
             Utforska boktips från våra elever och hitta din nästa spännande läsupplevelse
           </p>
         </div>
