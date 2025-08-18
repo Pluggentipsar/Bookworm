@@ -24,8 +24,10 @@ export interface IStorage {
   searchBookReviews(query: string): Promise<BookReview[]>;
   sortBookReviews(reviews: BookReview[], sortBy: string): BookReview[];
   
-  // User operations for Replit Auth
+  // User operations for teacher authentication
   getUser(id: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: Omit<User, 'createdAt' | 'updatedAt'>): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
 }
 
@@ -182,71 +184,8 @@ export class MemStorage implements IStorage {
   }
 }
 
-// Database Storage Implementation
-export class DatabaseStorage implements IStorage {
-  // User operations for Replit Auth
-  async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user || undefined;
-  }
+// Use full database implementation
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return user;
-  }
-
-  // Book Review operations - delegated to MemStorage for now
-  private memStorage = new MemStorage();
-
-  async getBookReview(id: string): Promise<BookReview | undefined> {
-    return this.memStorage.getBookReview(id);
-  }
-
-  async getAllBookReviews(): Promise<BookReview[]> {
-    return this.memStorage.getAllBookReviews();
-  }
-
-  async getApprovedBookReviews(): Promise<BookReview[]> {
-    return this.memStorage.getApprovedBookReviews();
-  }
-
-  async getPendingBookReviews(): Promise<BookReview[]> {
-    return this.memStorage.getPendingBookReviews();
-  }
-
-  async getFeaturedBookReviews(): Promise<BookReview[]> {
-    return this.memStorage.getFeaturedBookReviews();
-  }
-
-  async createBookReview(review: InsertBookReview): Promise<BookReview> {
-    return this.memStorage.createBookReview(review);
-  }
-
-  async updateBookReview(id: string, updates: UpdateBookReview): Promise<BookReview | undefined> {
-    return this.memStorage.updateBookReview(id, updates);
-  }
-
-  async deleteBookReview(id: string): Promise<boolean> {
-    return this.memStorage.deleteBookReview(id);
-  }
-
-  async searchBookReviews(query: string): Promise<BookReview[]> {
-    return this.memStorage.searchBookReviews(query);
-  }
-
-  sortBookReviews(reviews: BookReview[], sortBy: string): BookReview[] {
-    return this.memStorage.sortBookReviews(reviews, sortBy);
-  }
-}
+import { DatabaseStorage } from "./databaseStorage";
 
 export const storage = new DatabaseStorage();
