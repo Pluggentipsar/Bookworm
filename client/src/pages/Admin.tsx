@@ -429,48 +429,53 @@ export default function Admin() {
   };
 
   return (
-    <section className="py-20 bg-dark-elevated min-h-screen" data-testid="admin-page">
+    <section className="py-6 md:py-20 bg-dark-elevated min-h-screen" data-testid="admin-page">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4" data-testid="admin-title">Admin Panel</h2>
-          <p className="text-text-secondary text-lg">Hantera boktips och inställningar</p>
+        <div className="text-center mb-6 md:mb-12">
+          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4" data-testid="admin-title">Admin Panel</h2>
+          <p className="text-text-secondary text-sm md:text-lg">Hantera boktips och inställningar</p>
         </div>
 
         <Tabs defaultValue="reviews" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-dark-surface" data-testid="admin-tabs">
-            <TabsTrigger value="reviews" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark">
-              Hantera Recensioner
+          <TabsList className="grid w-full grid-cols-3 bg-dark-surface text-xs md:text-sm" data-testid="admin-tabs">
+            <TabsTrigger value="reviews" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark text-xs md:text-sm p-2 md:p-3">
+              <span className="hidden sm:inline">Hantera Recensioner</span>
+              <span className="sm:hidden">Recensioner</span>
             </TabsTrigger>
-            <TabsTrigger value="carousel" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark">
-              Karusell Inställningar
+            <TabsTrigger value="carousel" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark text-xs md:text-sm p-2 md:p-3">
+              <span className="hidden sm:inline">Karusell Inställningar</span>
+              <span className="sm:hidden">Karusell</span>
             </TabsTrigger>
-            <TabsTrigger value="print" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark">
+            <TabsTrigger value="print" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark text-xs md:text-sm p-2 md:p-3">
               Utskrifter
             </TabsTrigger>
           </TabsList>
 
           {/* Manage Reviews Tab */}
-          <TabsContent value="reviews" className="mt-8">
-            <div className="bg-dark-surface rounded-xl p-6" data-testid="reviews-tab">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-semibold">Väntande Recensioner ({pendingReviews.length})</h3>
+          <TabsContent value="reviews" className="mt-4 md:mt-8">
+            <div className="bg-dark-surface rounded-xl p-4 md:p-6" data-testid="reviews-tab">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 md:mb-6 gap-3">
+                <h3 className="text-lg md:text-xl font-semibold">Väntande Recensioner ({pendingReviews.length})</h3>
                 {pendingReviews.length > 0 && (
-                  <div className="flex space-x-3">
+                  <div className="flex space-x-2 md:space-x-3">
                     <Button
                       onClick={handleApproveAll}
-                      className="bg-green-600 hover:bg-green-700 text-white"
+                      className="bg-green-600 hover:bg-green-700 text-white text-xs md:text-sm px-3 md:px-4 py-2"
                       data-testid="approve-all-btn"
                     >
-                      <Check className="mr-2 h-4 w-4" />
-                      Godkänn Alla
+                      <Check className="mr-1 md:mr-2 h-3 md:h-4 w-3 md:w-4" />
+                      <span className="hidden sm:inline">Godkänn Alla</span>
+                      <span className="sm:hidden">Godkänn</span>
                     </Button>
                     <Button
                       onClick={handleRejectAll}
                       variant="destructive"
+                      className="text-xs md:text-sm px-3 md:px-4 py-2"
                       data-testid="reject-all-btn"
                     >
-                      <X className="mr-2 h-4 w-4" />
-                      Avslå Alla
+                      <X className="mr-1 md:mr-2 h-3 md:h-4 w-3 md:w-4" />
+                      <span className="hidden sm:inline">Avslå Alla</span>
+                      <span className="sm:hidden">Avslå</span>
                     </Button>
                   </div>
                 )}

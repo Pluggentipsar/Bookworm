@@ -266,9 +266,9 @@ export default function SubmitReview() {
             className="bg-dark-elevated rounded-xl p-4 md:p-8 book-cover-shadow"
             data-testid="review-form"
           >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
               {/* Left Column */}
-              <div className="space-y-6">
+              <div className="space-y-4 md:space-y-6">
                 <FormField
                   control={form.control}
                   name="title"
@@ -354,7 +354,7 @@ export default function SubmitReview() {
               </div>
 
               {/* Right Column */}
-              <div className="space-y-6">
+              <div className="space-y-4 md:space-y-6">
                 <div>
                   <FormLabel>Bokframsida</FormLabel>
                   <div className="mt-2">
