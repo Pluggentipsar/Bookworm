@@ -22,10 +22,10 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         const newIndex = (prev + 1) % books.length;
         setPreviousIndex(prev);
         setIsTransitioning(true);
-        setTimeout(() => setIsTransitioning(false), 1200);
+        setTimeout(() => setIsTransitioning(false), 900);
         return newIndex;
       });
-    }, 7000); // 7 seconds to read the text
+    }, 7000); // 7 seconds
 
     return () => clearInterval(interval);
   }, [books.length, isAutoPlaying, isTransitioning]);
@@ -41,7 +41,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
     setTimeout(() => {
       setIsTransitioning(false);
       setIsAutoPlaying(true);
-    }, 1200); // Match animation duration
+    }, 900);
   }, [currentIndex, isTransitioning]);
 
   const goToPrevious = useCallback(() => {
@@ -64,244 +64,254 @@ export default function BookCarousel({ books }: BookCarouselProps) {
     );
   }
 
-  const getBookPosition = (index: number) => {
-    const relativeIndex = (index - currentIndex + books.length) % books.length;
-    
-    if (relativeIndex === 0) return 'center';
-    if (relativeIndex === 1 || relativeIndex === books.length - 1) return 'adjacent';
-    return 'far';
-  };
-
   const currentBook = books[currentIndex];
-
-  // Calculate visible books with positions
-  const getVisibleBooks = () => {
-    const visibleBooks = [];
-    const totalBooks = books.length;
-    
-    // Show 5 books at a time (2 left, 1 center, 2 right)
-    for (let i = -2; i <= 2; i++) {
-      const index = (currentIndex + i + totalBooks) % totalBooks;
-      const position = i;
-      visibleBooks.push({ book: books[index], index, position });
-    }
-    
-    return visibleBooks;
-  };
+  const prevBook = books[(currentIndex - 1 + books.length) % books.length];
+  const nextBook = books[(currentIndex + 1) % books.length];
 
   return (
-    <div className="relative max-w-7xl mx-auto px-4" data-testid="book-carousel">
-      {/* Main Carousel */}
-      <div className="flex items-center justify-center min-h-[600px] relative">
-        {/* Navigation Button - Previous */}
+    <div className="relative w-full h-full overflow-hidden" data-testid="book-carousel">
+      {/* Futuristic Background with Spotlight */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0b0b0f] via-[#0f1118] to-[#0b0b0f]" />
+        <div 
+          className="absolute inset-0 opacity-30 mix-blend-screen"
+          style={{
+            background: `
+              radial-gradient(600px 400px at 50% 50%, rgba(124,92,255,0.10), transparent 80%),
+              radial-gradient(1200px 600px at 15% 10%, rgba(124,92,255,0.18), transparent 60%),
+              radial-gradient(1000px 800px at 85% 80%, rgba(92,124,255,0.16), transparent 60%)
+            `
+          }}
+        />
+      </div>
+
+      {/* Main Stage */}
+      <div className="relative w-full h-full flex items-center justify-center" style={{ perspective: '1600px' }}>
+        
+        {/* Ghost Previews (Side Covers) */}
+        {books.length > 1 && (
+          <>
+            <div 
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-32 h-44 rounded-lg overflow-hidden opacity-40 cursor-pointer transition-all duration-300 hover:opacity-60"
+              onClick={() => goToPrevious()}
+              style={{
+                filter: 'blur(0.6px) saturate(95%)',
+                boxShadow: '0 18px 60px rgba(0,0,0,0.55)',
+                border: '1px solid rgba(255,255,255,0.06)',
+                transform: 'translateY(-50%) rotateY(16deg) scale(0.88)'
+              }}
+            >
+              {prevBook.coverImagePath ? (
+                <img 
+                  src={prevBook.coverImagePath} 
+                  alt="Föregående bok"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-dark-surface to-dark-elevated flex items-center justify-center">
+                  <span className="text-2xl opacity-50">📚</span>
+                </div>
+              )}
+              <div 
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: 'radial-gradient(90% 70% at 50% 40%, transparent 30%, rgba(0,0,0,0.45) 80%, rgba(0,0,0,0.78))'
+                }}
+              />
+            </div>
+
+            <div 
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-32 h-44 rounded-lg overflow-hidden opacity-40 cursor-pointer transition-all duration-300 hover:opacity-60"
+              onClick={() => goToNext()}
+              style={{
+                filter: 'blur(0.6px) saturate(95%)',
+                boxShadow: '0 18px 60px rgba(0,0,0,0.55)',
+                border: '1px solid rgba(255,255,255,0.06)',
+                transform: 'translateY(-50%) rotateY(-16deg) scale(0.88)'
+              }}
+            >
+              {nextBook.coverImagePath ? (
+                <img 
+                  src={nextBook.coverImagePath} 
+                  alt="Nästa bok"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-dark-surface to-dark-elevated flex items-center justify-center">
+                  <span className="text-2xl opacity-50">📚</span>
+                </div>
+              )}
+              <div 
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: 'radial-gradient(90% 70% at 50% 40%, transparent 30%, rgba(0,0,0,0.45) 80%, rgba(0,0,0,0.78))'
+                }}
+              />
+            </div>
+          </>
+        )}
+
+        {/* Main Slide */}
+        {currentBook && (
+          <div 
+            className={cn(
+              "relative mx-16 my-8 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[22px] border border-white/6 shadow-2xl grid grid-cols-5 gap-7 p-7 transition-all duration-900 z-20",
+              isTransitioning ? "opacity-0 scale-[0.98] blur-sm" : "opacity-100 scale-100 blur-0"
+            )}
+            style={{
+              boxShadow: '0 20px 60px rgba(0,0,0,0.55), 0 2px 20px rgba(124,92,255,0.15)',
+              transformStyle: 'preserve-3d',
+              animation: isTransitioning ? (previousIndex < currentIndex ? 'slideInRight 900ms cubic-bezier(0.2,0.7,0.2,1) both' : 'slideInLeft 900ms cubic-bezier(0.2,0.7,0.2,1) both') : undefined
+            }}
+            data-testid="carousel-info"
+            key={currentBook.id}
+          >
+            
+            {/* Book Cover */}
+            <div className="col-span-2 relative">
+              <div 
+                className="relative rounded-[14px] overflow-hidden shadow-2xl aspect-[3/4.2]"
+                style={{
+                  boxShadow: '0 18px 50px rgba(0,0,0,0.6)',
+                  transformStyle: 'preserve-3d'
+                }}
+              >
+                {/* Shine Effect */}
+                <div 
+                  className={cn(
+                    "absolute inset-0 pointer-events-none opacity-0 z-10",
+                    !isTransitioning && "animate-shine"
+                  )}
+                  style={{
+                    background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0) 100%)',
+                    transform: 'translateX(-120%) skewX(-20deg)',
+                    filter: 'blur(6px)'
+                  }}
+                />
+                
+                {currentBook.coverImagePath ? (
+                  <img
+                    src={currentBook.coverImagePath}
+                    alt={`Omslag för ${currentBook.title}`}
+                    className="w-full h-full object-cover transform-gpu"
+                    style={{
+                      animation: 'kenBurns 14s ease-in-out alternate infinite'
+                    }}
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-dark-surface to-dark-elevated flex items-center justify-center">
+                    <div className="text-center">
+                      <div className="text-6xl mb-4 opacity-50">📚</div>
+                      <h4 className="font-bold text-lg mb-2">{currentBook.title}</h4>
+                      <p className="text-text-secondary text-sm">{currentBook.author}</p>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Vignette Overlay */}
+                <div 
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background: 'radial-gradient(60% 80% at 50% 40%, transparent 30%, rgba(0,0,0,0.35) 70%, rgba(0,0,0,0.72) 100%)'
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Book Info */}
+            <div className="col-span-3 flex flex-col justify-center gap-4" style={{ transformStyle: 'preserve-3d' }}>
+              
+              {/* Badge */}
+              <div className="inline-flex items-center gap-3 px-4 py-3 rounded-full bg-gradient-to-r from-white/7 to-white/2 border border-white/8 w-fit shadow-lg">
+                <span className="text-xl">📚</span>
+                <span className="text-white font-medium">Elevtips</span>
+              </div>
+
+              {/* Title */}
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-black leading-tight text-white mb-0">
+                {currentBook.title}
+              </h2>
+
+              {/* Author */}
+              <p className="text-lg md:text-xl text-[#a7a7b0] -mt-1">av {currentBook.author}</p>
+
+              {/* Rating */}
+              <div className="flex items-center gap-3">
+                <StarRating 
+                  rating={currentBook.rating} 
+                  readonly 
+                  size="lg"
+                  className="scale-110"
+                />
+                <span className="text-lg font-bold text-[#ffd166]">
+                  {currentBook.rating}/5
+                </span>
+              </div>
+
+              {/* Review */}
+              {currentBook.reviewText && (
+                <blockquote 
+                  className="text-lg md:text-xl text-[#f2f2f6] leading-relaxed font-medium"
+                  style={{
+                    display: '-webkit-box',
+                    WebkitLineClamp: 3,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden'
+                  }}
+                  data-testid="book-review"
+                >
+                  "{currentBook.reviewText}"
+                </blockquote>
+              )}
+
+              {/* Reviewer */}
+              <div className="text-sm text-[#a7a7b0] mt-2" data-testid="book-reviewer">
+                — {currentBook.reviewerName}
+              </div>
+            </div>
+
+            {/* Progress Bar */}
+            <div 
+              className="absolute left-6 right-6 bottom-5 h-1 bg-white/8 overflow-hidden rounded-full border border-white/6"
+              aria-hidden="true"
+            >
+              <div 
+                className="h-full bg-gradient-to-r from-[#7c5cff] to-[#5c7cff] shadow-lg"
+                style={{
+                  width: '0%',
+                  animation: `progressBar 7s linear forwards`,
+                  boxShadow: '0 0 14px rgba(124,92,255,0.6)'
+                }}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Navigation Controls */}
+      <div className="fixed top-6 right-6 flex gap-3 z-30">
         <button
           onClick={goToPrevious}
           disabled={isTransitioning}
-          className={cn(
-            "absolute left-4 z-[60] p-3 rounded-full transition-all duration-300",
-            "bg-black/60 hover:bg-black/80 backdrop-blur-sm",
-            "hover:scale-110 active:scale-95",
-            "disabled:opacity-50 disabled:cursor-not-allowed"
-          )}
+          className="px-4 py-2 rounded-lg text-white bg-white/7 border border-white/10 hover:bg-white/10 transition-all disabled:opacity-50 active:translate-y-0.5"
           data-testid="carousel-prev"
         >
-          <ChevronLeft className="w-6 h-6 text-white" />
+          ⟵ Föregående
         </button>
-
-        {/* Books Display - Optimized Hero Layout */}
-        <div className="flex items-center justify-center relative z-50" style={{ height: '360px', paddingTop: '20px', paddingBottom: '20px' }}>
-          {getVisibleBooks().map(({ book, index, position }) => {
-            const isActive = position === 0;
-            const wasActive = index === previousIndex;
-            const scale = isActive ? 1.1 : position === -1 || position === 1 ? 0.85 : 0.7;
-            const opacity = isActive ? 1 : position === -1 || position === 1 ? 0.8 : 0.5;
-            const zIndex = isActive ? 100 : 50 - Math.abs(position);
-            const rotateY = isActive ? 0 : position * 12;
-            const translateX = position * 150;
-            const translateY = isActive ? -10 : Math.abs(position) * 5;
-            const translateZ = isActive ? 20 : -Math.abs(position) * 30;
-            
-            // Determine animation class
-            let animationClass = '';
-            if (isTransitioning) {
-              if (isActive && !wasActive) {
-                animationClass = 'entering';
-              } else if (wasActive && !isActive) {
-                animationClass = 'exiting';
-              }
-            }
-            
-            return (
-              <div
-                key={`${book.id}-${position}`}
-                className={cn(
-                  "absolute cursor-pointer carousel-book transform-gpu",
-                  isActive && "active",
-                  animationClass
-                )}
-                style={{
-                  transform: `scale(${scale}) translateX(${translateX}px) translateY(${translateY}px) translateZ(${translateZ}px) rotateY(${rotateY}deg)`,
-                  opacity,
-                  zIndex,
-                  left: '50%',
-                  top: '50%',
-                  marginLeft: '-80px',
-                  marginTop: '-120px',
-                  transition: animationClass ? 'none' : 'all 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
-                }}
-                onClick={() => goToSlide(index)}
-                data-testid={`carousel-book-${index}`}
-              >
-                <div className="relative group">
-                  {book.coverImagePath ? (
-                    <img
-                      src={book.coverImagePath}
-                      alt={`Omslag för ${book.title}`}
-                      className={cn(
-                        "object-cover rounded-xl transition-all duration-500 shadow-2xl",
-                        isActive ? "book-cover-shadow-active w-56 h-80" : "book-cover-shadow w-36 h-52"
-                      )}
-                      style={{
-                        borderRadius: isActive ? '12px' : '8px',
-                        border: isActive ? '2px solid rgba(255, 215, 0, 0.6)' : '1px solid rgba(255, 255, 255, 0.1)',
-                        objectPosition: 'center center',
-                        objectFit: 'cover'
-                      }}
-                    />
-                  ) : (
-                    <div className={cn(
-                      "bg-gradient-to-br from-dark-surface to-dark-elevated rounded-xl flex items-center justify-center transition-all duration-500 shadow-2xl",
-                      isActive ? "book-cover-shadow-active w-56 h-80" : "book-cover-shadow w-36 h-52"
-                    )} style={{
-                      border: isActive ? '2px solid rgba(255, 215, 0, 0.6)' : '1px solid rgba(255, 255, 255, 0.1)'
-                    }}>
-                      <div className="text-center p-4">
-                        <div className={cn("mb-3 opacity-50", isActive ? "text-5xl" : "text-3xl")}>📚</div>
-                        <h4 className={cn("font-bold mb-2", isActive ? "text-base" : "text-sm")}>{book.title}</h4>
-                        <p className={cn("text-text-secondary", isActive ? "text-sm" : "text-xs")}>{book.author}</p>
-                      </div>
-                    </div>
-                  )}
-                  
-                  {/* Enhanced glow effects for active book */}
-                  {isActive && (
-                    <>
-                      <div className="absolute inset-0 rounded-xl bg-gradient-to-t from-accent-gold/30 via-transparent to-accent-gold/15 opacity-60 pointer-events-none animate-pulse-subtle" />
-                      <div className="absolute -inset-2 rounded-xl bg-gradient-to-r from-transparent via-accent-gold/25 to-transparent opacity-40 pointer-events-none blur-lg" style={{
-                        animation: 'floatEffect 4s ease-in-out infinite'
-                      }} />
-                      <div className="absolute -inset-3 rounded-xl bg-accent-gold/8 opacity-50 pointer-events-none blur-xl animate-pulse-subtle" />
-                    </>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Navigation Button - Next */}
+        <button
+          onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+          className="px-4 py-2 rounded-lg text-white bg-white/7 border border-white/10 hover:bg-white/10 transition-all active:translate-y-0.5"
+        >
+          {isAutoPlaying ? '⏸︎ Pausa' : '▶︎ Spela'}
+        </button>
         <button
           onClick={goToNext}
           disabled={isTransitioning}
-          className={cn(
-            "absolute right-4 z-[60] p-3 rounded-full transition-all duration-300",
-            "bg-black/60 hover:bg-black/80 backdrop-blur-sm",
-            "hover:scale-110 active:scale-95",
-            "disabled:opacity-50 disabled:cursor-not-allowed"
-          )}
+          className="px-4 py-2 rounded-lg text-white bg-white/7 border border-white/10 hover:bg-white/10 transition-all disabled:opacity-50 active:translate-y-0.5"
           data-testid="carousel-next"
         >
-          <ChevronRight className="w-6 h-6 text-white" />
+          Nästa ⟶
         </button>
-      </div>
-
-      {/* Compact Book Info Display for School Screen Hero */}
-      {currentBook && (
-        <div 
-          className={cn(
-            "mt-8 text-center max-w-4xl mx-auto transition-all duration-1000",
-            "transform px-6",
-            isTransitioning ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"
-          )} 
-          data-testid="carousel-info"
-          key={currentBook.id}
-        >
-          {/* Book Title - Prominent but Compact */}
-          <h3 className="text-4xl md:text-5xl font-black mb-3 transition-all duration-700 leading-tight relative">
-            <span 
-              className="bg-gradient-to-r from-white via-accent-gold via-white via-accent-gold to-white bg-clip-text text-transparent bg-[length:200%_100%]"
-              style={{
-                animation: 'shimmerText 3s ease-in-out infinite'
-              }}
-            >
-              {currentBook.title}
-            </span>
-            <div className="absolute inset-0 bg-gradient-to-r from-white via-accent-gold to-white bg-clip-text text-transparent opacity-20 blur-sm -z-10">
-              {currentBook.title}
-            </div>
-          </h3>
-          
-          {/* Author - Elegant */}
-          <p 
-            className="text-xl md:text-2xl text-accent-gold font-semibold mb-4 transition-all duration-700 tracking-wide"
-            style={{
-              textShadow: '0 0 15px rgba(255, 215, 0, 0.4)'
-            }}
-          >
-            av {currentBook.author}
-          </p>
-          
-          {/* Rating - Prominent Display */}
-          <div className="flex justify-center mb-6">
-            <div className="bg-dark-surface/70 backdrop-blur-lg rounded-xl px-8 py-4 border border-accent-gold/30 shadow-lg">
-              <StarRating 
-                rating={currentBook.rating} 
-                readonly 
-                size="lg"
-                className="justify-center mb-2 scale-125"
-              />
-              <p className="text-xl font-bold text-accent-gold text-center">
-                {currentBook.rating}/5 stjärnor
-              </p>
-            </div>
-          </div>
-          
-          {/* Review Text - Full Width and Prominent */}
-          {currentBook.reviewText && (
-            <div className="bg-black/40 backdrop-blur-xl rounded-2xl px-8 py-6 border border-white/10 mb-6 shadow-2xl max-w-3xl mx-auto">
-              <blockquote className="text-xl text-gray-100 leading-relaxed font-medium text-center" data-testid="book-review">
-                <span className="text-3xl text-accent-gold leading-none">"</span>
-                <span className="italic">{currentBook.reviewText}</span>
-                <span className="text-3xl text-accent-gold leading-none">"</span>
-              </blockquote>
-            </div>
-          )}
-          
-          {/* Reviewer - Compact */}
-          <div className="inline-flex items-center bg-dark-elevated/40 backdrop-blur-lg rounded-full px-4 py-2 border border-accent-gold/15" data-testid="book-reviewer">
-            <div className="w-2 h-2 bg-accent-gold rounded-full mr-2 animate-pulse"></div>
-            <p className="text-sm text-gray-300">
-              Recenserad av <span className="text-accent-gold font-medium">{currentBook.reviewerName}</span>
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Carousel Indicators */}
-      <div className="flex justify-center mt-8 space-x-2" data-testid="carousel-indicators">
-        {books.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => goToSlide(index)}
-            className={cn(
-              "w-3 h-3 rounded-full transition-all duration-300",
-              index === currentIndex
-                ? "bg-accent-gold opacity-100"
-                : "bg-text-muted opacity-50 hover:opacity-80"
-            )}
-            data-testid={`carousel-indicator-${index}`}
-          />
-        ))}
       </div>
     </div>
   );

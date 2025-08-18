@@ -269,6 +269,60 @@
   }
 }
 
+@keyframes kenBurns {
+  from { 
+    transform: scale(1.05) translate3d(0,0,0); 
+  } 
+  to { 
+    transform: scale(1.12) translate3d(0,-6px,0); 
+  }
+}
+
+@keyframes slideInRight {
+  from { 
+    opacity: 0; 
+    transform: translate3d(40px,0,0) scale(0.98) rotateY(-6deg); 
+    filter: blur(8px); 
+  } 
+  to { 
+    opacity: 1; 
+    transform: translate3d(0,0,0) scale(1) rotateY(0deg); 
+    filter: blur(0px); 
+  }
+}
+
+@keyframes slideInLeft {
+  from { 
+    opacity: 0; 
+    transform: translate3d(-40px,0,0) scale(0.98) rotateY(6deg); 
+    filter: blur(8px); 
+  } 
+  to { 
+    opacity: 1; 
+    transform: translate3d(0,0,0) scale(1) rotateY(0deg); 
+    filter: blur(0px); 
+  }
+}
+
+@keyframes progressBar {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+@keyframes animate-shine {
+  0% { 
+    opacity: 0; 
+    transform: translateX(-120%) skewX(-20deg);
+  } 
+  20% { 
+    opacity: 0.75;
+  } 
+  100% { 
+    opacity: 0; 
+    transform: translateX(120%) skewX(-20deg);
+  }
+}
+
 @media print {
   .no-print { 
     display: none !important; 
