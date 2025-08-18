@@ -86,7 +86,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
   const nextBook = books[(currentIndex + 1) % books.length];
 
   return (
-    <div className="relative w-full h-[70vh] md:h-[80vh] overflow-hidden bg-transparent" data-testid="book-carousel">
+    <div className="relative w-full h-[60vh] sm:h-[65vh] md:h-[70vh] lg:h-[75vh] xl:h-[80vh] overflow-hidden bg-transparent" data-testid="book-carousel">
       {/* Minimal Background */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-transparent" />
@@ -103,7 +103,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
       </div>
 
       {/* Main Stage */}
-      <div className="relative w-full h-auto min-h-[calc(100vh-5rem)] md:h-full flex items-center justify-center px-2 py-4 pb-16 md:px-0 md:py-0 md:pb-0" style={{ perspective: '1600px' }}>
+      <div className="relative w-full h-full flex items-center justify-center px-2 py-4 pb-16 md:px-0 md:py-0 md:pb-0" style={{ perspective: '1600px' }}>
         
         {/* Ghost Previews (Side Covers) - Hidden on Mobile */}
         {books.length > 1 && (

@@ -21,11 +21,11 @@ export default function Home() {
         />
         <div className="absolute inset-0 bg-black/70" />
         {/* Header content - always visible */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 text-center pt-8 pb-1 flex-shrink-0">
-          <div className="text-3xl md:text-4xl lg:text-5xl font-black leading-tight text-white mb-4" data-testid="tagline">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 text-center pt-4 sm:pt-6 md:pt-8 pb-1 flex-shrink-0">
+          <div className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black leading-tight text-white mb-3 sm:mb-4" data-testid="tagline">
             Boktips som <span className="text-accent-gold font-black">rullar</span>
           </div>
-          <p className="text-base md:text-lg lg:text-xl text-[#a7a7b0] mb-6 max-w-2xl mx-auto" data-testid="hero-subtitle">
+          <p className="text-sm sm:text-base md:text-lg lg:text-xl text-[#a7a7b0] mb-4 sm:mb-6 max-w-2xl mx-auto" data-testid="hero-subtitle">
             Utforska boktips från våra elever och hitta din nästa spännande läsupplevelse
           </p>
           
