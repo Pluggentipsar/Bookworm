@@ -69,7 +69,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
   const nextBook = books[(currentIndex + 1) % books.length];
 
   return (
-    <div className="relative w-full h-screen md:h-full overflow-hidden" data-testid="book-carousel">
+    <div className="relative w-full min-h-screen md:h-full overflow-hidden" data-testid="book-carousel">
       {/* Futuristic Background with Spotlight */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-gradient-to-br from-[#0b0b0f] via-[#0f1118] to-[#0b0b0f]" />
@@ -86,7 +86,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
       </div>
 
       {/* Main Stage */}
-      <div className="relative w-full h-full flex items-center justify-center px-2 py-2 md:px-0 md:py-0" style={{ perspective: '1600px' }}>
+      <div className="relative w-full h-auto min-h-[calc(100vh-5rem)] md:h-full flex items-center justify-center px-2 py-4 pb-16 md:px-0 md:py-0 md:pb-0" style={{ perspective: '1600px' }}>
         
         {/* Ghost Previews (Side Covers) - Hidden on Mobile */}
         {books.length > 1 && (
@@ -155,9 +155,8 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         {currentBook && (
           <div 
             className={cn(
-              "relative mx-2 md:mx-16 my-1 md:my-8 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[18px] md:rounded-[22px] border border-white/6 shadow-2xl transition-all duration-900 z-20",
-              "grid grid-cols-1 md:grid-cols-5 gap-2 md:gap-7 p-2 md:p-7",
-              "h-[calc(100vh-4rem)] md:h-auto overflow-hidden",
+              "relative mx-2 md:mx-16 my-2 md:my-8 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[18px] md:rounded-[22px] border border-white/6 shadow-2xl transition-all duration-900 z-20",
+              "grid grid-cols-1 md:grid-cols-5 gap-3 md:gap-7 p-3 md:p-7",
               isTransitioning ? "opacity-0 scale-[0.98] blur-sm" : "opacity-100 scale-100 blur-0"
             )}
             style={{
@@ -221,42 +220,42 @@ export default function BookCarousel({ books }: BookCarouselProps) {
             </div>
 
             {/* Book Info */}
-            <div className="col-span-1 md:col-span-3 flex flex-col justify-center gap-1 md:gap-4 text-center md:text-left overflow-hidden" style={{ transformStyle: 'preserve-3d' }}>
+            <div className="col-span-1 md:col-span-3 flex flex-col justify-center gap-2 md:gap-4 text-center md:text-left" style={{ transformStyle: 'preserve-3d' }}>
               
               {/* Badge */}
-              <div className="inline-flex items-center gap-1 md:gap-3 px-2 md:px-4 py-1 md:py-3 rounded-full bg-gradient-to-r from-white/7 to-white/2 border border-white/8 w-fit shadow-lg mx-auto md:mx-0">
-                <span className="text-sm md:text-xl">📚</span>
-                <span className="text-white font-medium text-xs md:text-base">Elevtips</span>
+              <div className="inline-flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2 md:py-3 rounded-full bg-gradient-to-r from-white/7 to-white/2 border border-white/8 w-fit shadow-lg mx-auto md:mx-0">
+                <span className="text-base md:text-xl">📚</span>
+                <span className="text-white font-medium text-sm md:text-base">Elevtips</span>
               </div>
 
               {/* Title */}
-              <h2 className="text-lg md:text-3xl lg:text-4xl xl:text-5xl font-black leading-tight text-white mb-0">
+              <h2 className="text-xl md:text-3xl lg:text-4xl xl:text-5xl font-black leading-tight text-white mb-0">
                 {currentBook.title}
               </h2>
 
               {/* Author */}
-              <p className="text-sm md:text-lg lg:text-xl text-[#a7a7b0] -mt-1">av {currentBook.author}</p>
+              <p className="text-base md:text-lg lg:text-xl text-[#a7a7b0] -mt-1">av {currentBook.author}</p>
 
               {/* Rating */}
-              <div className="flex items-center gap-1 md:gap-3 justify-center md:justify-start">
+              <div className="flex items-center gap-2 md:gap-3 justify-center md:justify-start">
                 <StarRating 
                   rating={currentBook.rating} 
                   readonly 
                   size="sm"
                   className="md:scale-110"
                 />
-                <span className="text-sm md:text-lg font-bold text-[#ffd166]">
+                <span className="text-base md:text-lg font-bold text-[#ffd166]">
                   {currentBook.rating}/5
                 </span>
               </div>
 
-              {/* Review */}
+              {/* Review - Only show first part on mobile */}
               {currentBook.reviewText && (
                 <blockquote 
-                  className="text-xs md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium"
+                  className="text-sm md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium"
                   style={{
                     display: '-webkit-box',
-                    WebkitLineClamp: 2,
+                    WebkitLineClamp: 1,
                     WebkitBoxOrient: 'vertical',
                     overflow: 'hidden'
                   }}
@@ -267,14 +266,14 @@ export default function BookCarousel({ books }: BookCarouselProps) {
               )}
 
               {/* Reviewer */}
-              <div className="text-xs md:text-sm text-[#a7a7b0] mt-0 md:mt-2" data-testid="book-reviewer">
+              <div className="text-sm md:text-sm text-[#a7a7b0] mt-1 md:mt-2" data-testid="book-reviewer">
                 — {currentBook.reviewerName}
               </div>
             </div>
 
             {/* Progress Bar */}
             <div 
-              className="absolute left-2 md:left-6 right-2 md:right-6 bottom-1 md:bottom-5 h-1 bg-white/8 overflow-hidden rounded-full border border-white/6"
+              className="absolute left-3 md:left-6 right-3 md:right-6 bottom-3 md:bottom-5 h-1 bg-white/8 overflow-hidden rounded-full border border-white/6"
               aria-hidden="true"
             >
               <div 
@@ -320,7 +319,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
       </div>
 
       {/* Mobile Navigation Indicators */}
-      <div className="md:hidden fixed bottom-2 left-1/2 -translate-x-1/2 flex gap-2 z-30 bg-black/30 backdrop-blur-sm px-3 py-1 rounded-full">
+      <div className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-30 bg-black/40 backdrop-blur-sm px-4 py-2 rounded-full">
         {books.map((_, index) => (
           <button
             key={index}
