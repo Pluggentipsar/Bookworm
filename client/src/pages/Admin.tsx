@@ -220,6 +220,12 @@ export default function Admin() {
               border-radius: 12px;
               box-shadow: 0 8px 25px rgba(0,0,0,0.15);
               border: 1px solid #e1e8ed;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+              opacity: 1 !important;
+              visibility: visible !important;
+              background: white !important;
             }
             
             .book-cover-placeholder {
@@ -322,11 +328,37 @@ export default function Admin() {
             }
             
             @media print {
-              body { -webkit-print-color-adjust: exact; }
+              body { -webkit-print-color-adjust: exact !important; }
               .page { 
                 box-shadow: none; 
                 margin: 0;
                 min-height: 297mm;
+              }
+              
+              /* Force image printing */
+              * {
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+              }
+              
+              img {
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+                max-width: 100% !important;
+              }
+              
+              .book-cover {
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+                background: white !important;
+                border: 2px solid #ddd !important;
               }
             }
           </style>
@@ -344,7 +376,7 @@ export default function Admin() {
                 ${printSettings.includeFields.cover ? `
                   <div class="book-cover-section">
                     ${review.coverImagePath ? 
-                      `<img src="${review.coverImagePath}" alt="Bokframsida" class="book-cover" crossorigin="anonymous" />` : 
+                      `<img src="${review.coverImagePath}" alt="Bokframsida" class="book-cover" crossorigin="anonymous" loading="eager" style="-webkit-print-color-adjust: exact !important; color-adjust: exact !important; print-color-adjust: exact !important;" />` : 
                       `<div class="book-cover-placeholder">
                         <div>
                           <div style="font-size: 18px; margin-bottom: 10px;">📚</div>

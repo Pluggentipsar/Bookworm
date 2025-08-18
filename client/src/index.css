@@ -235,7 +235,56 @@
     color: black !important; 
   }
   
+  /* Book cover specific print styles */
   .book-cover-shadow {
-    box-shadow: none;
+    box-shadow: none !important;
+  }
+  
+  /* Ensure images print properly */
+  img {
+    -webkit-print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  
+  /* Book cover images specific styles */
+  img[src*="books.google.com"],
+  img[src*="googleapis.com"] {
+    -webkit-print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    background: white !important;
+    border: 1px solid #ddd !important;
+  }
+  
+  /* Remove transforms and filters that can interfere with printing */
+  .carousel-book {
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  
+  .carousel-book.active {
+    filter: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  
+  /* Ensure book cards display properly */
+  .book-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  
+  /* Force background images to print */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
