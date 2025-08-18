@@ -69,10 +69,10 @@ export default function BookCarousel({ books }: BookCarouselProps) {
   const nextBook = books[(currentIndex + 1) % books.length];
 
   return (
-    <div className="relative w-full h-[70vh] md:h-[80vh] overflow-hidden" data-testid="book-carousel">
-      {/* Futuristic Background with Spotlight */}
+    <div className="relative w-full h-[70vh] md:h-[80vh] overflow-hidden bg-transparent" data-testid="book-carousel">
+      {/* Minimal Background */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0b0b0f] via-[#0f1118] to-[#0b0b0f]" />
+        <div className="absolute inset-0 bg-transparent" />
         <div 
           className="absolute inset-0 opacity-30 mix-blend-screen"
           style={{
@@ -287,11 +287,11 @@ export default function BookCarousel({ books }: BookCarouselProps) {
       </div>
 
       {/* Navigation Controls */}
-      <div className="fixed top-4 md:top-6 right-4 md:right-6 flex flex-col md:flex-row gap-2 md:gap-3 z-30">
+      <div className="absolute top-4 md:top-6 right-4 md:right-6 flex flex-col md:flex-row gap-2 md:gap-3 z-50">
         <button
           onClick={goToPrevious}
           disabled={isTransitioning}
-          className="px-3 md:px-4 py-2 rounded-lg text-white bg-white/7 border border-white/10 hover:bg-white/10 transition-all disabled:opacity-50 active:translate-y-0.5 text-sm md:text-base"
+          className="px-3 md:px-4 py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all disabled:opacity-50 active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm"
           data-testid="carousel-prev"
         >
           <span className="hidden md:inline">⟵ Föregående</span>
@@ -299,7 +299,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         </button>
         <button
           onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-          className="px-3 md:px-4 py-2 rounded-lg text-white bg-white/7 border border-white/10 hover:bg-white/10 transition-all active:translate-y-0.5 text-sm md:text-base"
+          className="px-3 md:px-4 py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm"
         >
           <span className="hidden md:inline">{isAutoPlaying ? '⏸︎ Pausa' : '▶︎ Spela'}</span>
           <span className="md:hidden">{isAutoPlaying ? '⏸︎' : '▶︎'}</span>
@@ -307,7 +307,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         <button
           onClick={goToNext}
           disabled={isTransitioning}
-          className="px-3 md:px-4 py-2 rounded-lg text-white bg-white/7 border border-white/10 hover:bg-white/10 transition-all disabled:opacity-50 active:translate-y-0.5 text-sm md:text-base"
+          className="px-3 md:px-4 py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all disabled:opacity-50 active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm"
           data-testid="carousel-next"
         >
           <span className="hidden md:inline">Nästa ⟶</span>
@@ -316,16 +316,16 @@ export default function BookCarousel({ books }: BookCarouselProps) {
       </div>
 
       {/* Mobile Navigation Indicators */}
-      <div className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-30 bg-black/40 backdrop-blur-sm px-4 py-2 rounded-full">
+      <div className="md:hidden absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-50 bg-black/60 backdrop-blur-sm px-4 py-2 rounded-full border border-white/10">
         {books.map((_, index) => (
           <button
             key={index}
             onClick={() => goToSlide(index)}
             className={cn(
-              "w-2 h-2 rounded-full transition-all duration-300",
+              "w-3 h-3 rounded-full transition-all duration-300",
               index === currentIndex
-                ? "bg-[#ffd166] opacity-100 scale-125"
-                : "bg-white/30 opacity-60 hover:opacity-80"
+                ? "bg-accent-gold opacity-100 scale-125"
+                : "bg-white/40 opacity-60 hover:opacity-80"
             )}
             data-testid={`carousel-indicator-${index}`}
           />
