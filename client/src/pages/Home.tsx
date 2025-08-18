@@ -12,10 +12,13 @@ export default function Home() {
       {/* Compact Hero Section with Integrated Carousel */}
       <section className="relative h-screen flex flex-col">
         <div className="max-w-7xl mx-auto px-4 text-center pt-8">
-          <h1 className="text-4xl md:text-5xl font-bold mb-3 text-white" data-testid="hero-title">
+          <h1 className="text-4xl md:text-5xl font-bold mb-2 text-white" data-testid="hero-title">
             TTC:s Boktips
             <span className="text-accent-gold"> ⭐</span>
           </h1>
+          <div className="text-xl md:text-2xl font-medium mb-6 text-gray-300" data-testid="tagline">
+            Boktips som <span className="text-accent-gold font-semibold">rullar</span>
+          </div>
           <p className="text-lg text-gray-300 mb-8 max-w-2xl mx-auto" data-testid="hero-subtitle">
             Utforska boktips från våra elever och hitta din nästa spännande läsupplevelse
           </p>
