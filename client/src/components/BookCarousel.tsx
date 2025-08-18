@@ -88,11 +88,11 @@ export default function BookCarousel({ books }: BookCarouselProps) {
       {/* Main Stage */}
       <div className="relative w-full h-full flex items-center justify-center" style={{ perspective: '1600px' }}>
         
-        {/* Ghost Previews (Side Covers) */}
+        {/* Ghost Previews (Side Covers) - Hidden on Mobile */}
         {books.length > 1 && (
           <>
             <div 
-              className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-32 h-44 rounded-lg overflow-hidden opacity-40 cursor-pointer transition-all duration-300 hover:opacity-60"
+              className="hidden md:block absolute left-4 top-1/2 -translate-y-1/2 z-10 w-32 h-44 rounded-lg overflow-hidden opacity-40 cursor-pointer transition-all duration-300 hover:opacity-60"
               onClick={() => goToPrevious()}
               style={{
                 filter: 'blur(0.6px) saturate(95%)',
@@ -121,7 +121,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
             </div>
 
             <div 
-              className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-32 h-44 rounded-lg overflow-hidden opacity-40 cursor-pointer transition-all duration-300 hover:opacity-60"
+              className="hidden md:block absolute right-4 top-1/2 -translate-y-1/2 z-10 w-32 h-44 rounded-lg overflow-hidden opacity-40 cursor-pointer transition-all duration-300 hover:opacity-60"
               onClick={() => goToNext()}
               style={{
                 filter: 'blur(0.6px) saturate(95%)',
@@ -155,7 +155,8 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         {currentBook && (
           <div 
             className={cn(
-              "relative mx-16 my-8 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[22px] border border-white/6 shadow-2xl grid grid-cols-5 gap-7 p-7 transition-all duration-900 z-20",
+              "relative mx-4 md:mx-16 my-4 md:my-8 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[22px] border border-white/6 shadow-2xl transition-all duration-900 z-20",
+              "grid grid-cols-1 md:grid-cols-5 gap-4 md:gap-7 p-4 md:p-7",
               isTransitioning ? "opacity-0 scale-[0.98] blur-sm" : "opacity-100 scale-100 blur-0"
             )}
             style={{
@@ -168,9 +169,9 @@ export default function BookCarousel({ books }: BookCarouselProps) {
           >
             
             {/* Book Cover */}
-            <div className="col-span-2 relative">
+            <div className="col-span-1 md:col-span-2 relative mx-auto md:mx-0">
               <div 
-                className="relative rounded-[14px] overflow-hidden shadow-2xl aspect-[3/4.2]"
+                className="relative rounded-[14px] overflow-hidden shadow-2xl aspect-[3/4.2] w-48 md:w-full max-w-sm"
                 style={{
                   boxShadow: '0 18px 50px rgba(0,0,0,0.6)',
                   transformStyle: 'preserve-3d'
@@ -201,9 +202,9 @@ export default function BookCarousel({ books }: BookCarouselProps) {
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-dark-surface to-dark-elevated flex items-center justify-center">
                     <div className="text-center">
-                      <div className="text-6xl mb-4 opacity-50">📚</div>
-                      <h4 className="font-bold text-lg mb-2">{currentBook.title}</h4>
-                      <p className="text-text-secondary text-sm">{currentBook.author}</p>
+                      <div className="text-4xl md:text-6xl mb-2 md:mb-4 opacity-50">📚</div>
+                      <h4 className="font-bold text-sm md:text-lg mb-1 md:mb-2 px-2">{currentBook.title}</h4>
+                      <p className="text-text-secondary text-xs md:text-sm px-2">{currentBook.author}</p>
                     </div>
                   </div>
                 )}
@@ -219,31 +220,31 @@ export default function BookCarousel({ books }: BookCarouselProps) {
             </div>
 
             {/* Book Info */}
-            <div className="col-span-3 flex flex-col justify-center gap-4" style={{ transformStyle: 'preserve-3d' }}>
+            <div className="col-span-1 md:col-span-3 flex flex-col justify-center gap-3 md:gap-4 text-center md:text-left" style={{ transformStyle: 'preserve-3d' }}>
               
               {/* Badge */}
-              <div className="inline-flex items-center gap-3 px-4 py-3 rounded-full bg-gradient-to-r from-white/7 to-white/2 border border-white/8 w-fit shadow-lg">
-                <span className="text-xl">📚</span>
-                <span className="text-white font-medium">Elevtips</span>
+              <div className="inline-flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2 md:py-3 rounded-full bg-gradient-to-r from-white/7 to-white/2 border border-white/8 w-fit shadow-lg mx-auto md:mx-0">
+                <span className="text-lg md:text-xl">📚</span>
+                <span className="text-white font-medium text-sm md:text-base">Elevtips</span>
               </div>
 
               {/* Title */}
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-black leading-tight text-white mb-0">
+              <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-black leading-tight text-white mb-0">
                 {currentBook.title}
               </h2>
 
               {/* Author */}
-              <p className="text-lg md:text-xl text-[#a7a7b0] -mt-1">av {currentBook.author}</p>
+              <p className="text-base md:text-lg lg:text-xl text-[#a7a7b0] -mt-1">av {currentBook.author}</p>
 
               {/* Rating */}
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 md:gap-3 justify-center md:justify-start">
                 <StarRating 
                   rating={currentBook.rating} 
                   readonly 
-                  size="lg"
-                  className="scale-110"
+                  size="md"
+                  className="md:scale-110"
                 />
-                <span className="text-lg font-bold text-[#ffd166]">
+                <span className="text-base md:text-lg font-bold text-[#ffd166]">
                   {currentBook.rating}/5
                 </span>
               </div>
@@ -251,7 +252,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
               {/* Review */}
               {currentBook.reviewText && (
                 <blockquote 
-                  className="text-lg md:text-xl text-[#f2f2f6] leading-relaxed font-medium"
+                  className="text-base md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium"
                   style={{
                     display: '-webkit-box',
                     WebkitLineClamp: 3,
@@ -265,14 +266,14 @@ export default function BookCarousel({ books }: BookCarouselProps) {
               )}
 
               {/* Reviewer */}
-              <div className="text-sm text-[#a7a7b0] mt-2" data-testid="book-reviewer">
+              <div className="text-xs md:text-sm text-[#a7a7b0] mt-1 md:mt-2" data-testid="book-reviewer">
                 — {currentBook.reviewerName}
               </div>
             </div>
 
             {/* Progress Bar */}
             <div 
-              className="absolute left-6 right-6 bottom-5 h-1 bg-white/8 overflow-hidden rounded-full border border-white/6"
+              className="absolute left-4 md:left-6 right-4 md:right-6 bottom-3 md:bottom-5 h-1 bg-white/8 overflow-hidden rounded-full border border-white/6"
               aria-hidden="true"
             >
               <div 
@@ -289,29 +290,49 @@ export default function BookCarousel({ books }: BookCarouselProps) {
       </div>
 
       {/* Navigation Controls */}
-      <div className="fixed top-6 right-6 flex gap-3 z-30">
+      <div className="fixed top-4 md:top-6 right-4 md:right-6 flex flex-col md:flex-row gap-2 md:gap-3 z-30">
         <button
           onClick={goToPrevious}
           disabled={isTransitioning}
-          className="px-4 py-2 rounded-lg text-white bg-white/7 border border-white/10 hover:bg-white/10 transition-all disabled:opacity-50 active:translate-y-0.5"
+          className="px-3 md:px-4 py-2 rounded-lg text-white bg-white/7 border border-white/10 hover:bg-white/10 transition-all disabled:opacity-50 active:translate-y-0.5 text-sm md:text-base"
           data-testid="carousel-prev"
         >
-          ⟵ Föregående
+          <span className="hidden md:inline">⟵ Föregående</span>
+          <span className="md:hidden">⟵</span>
         </button>
         <button
           onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-          className="px-4 py-2 rounded-lg text-white bg-white/7 border border-white/10 hover:bg-white/10 transition-all active:translate-y-0.5"
+          className="px-3 md:px-4 py-2 rounded-lg text-white bg-white/7 border border-white/10 hover:bg-white/10 transition-all active:translate-y-0.5 text-sm md:text-base"
         >
-          {isAutoPlaying ? '⏸︎ Pausa' : '▶︎ Spela'}
+          <span className="hidden md:inline">{isAutoPlaying ? '⏸︎ Pausa' : '▶︎ Spela'}</span>
+          <span className="md:hidden">{isAutoPlaying ? '⏸︎' : '▶︎'}</span>
         </button>
         <button
           onClick={goToNext}
           disabled={isTransitioning}
-          className="px-4 py-2 rounded-lg text-white bg-white/7 border border-white/10 hover:bg-white/10 transition-all disabled:opacity-50 active:translate-y-0.5"
+          className="px-3 md:px-4 py-2 rounded-lg text-white bg-white/7 border border-white/10 hover:bg-white/10 transition-all disabled:opacity-50 active:translate-y-0.5 text-sm md:text-base"
           data-testid="carousel-next"
         >
-          Nästa ⟶
+          <span className="hidden md:inline">Nästa ⟶</span>
+          <span className="md:hidden">⟶</span>
         </button>
+      </div>
+
+      {/* Mobile Navigation Indicators */}
+      <div className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-30">
+        {books.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => goToSlide(index)}
+            className={cn(
+              "w-2 h-2 rounded-full transition-all duration-300",
+              index === currentIndex
+                ? "bg-[#ffd166] opacity-100 scale-125"
+                : "bg-white/30 opacity-60 hover:opacity-80"
+            )}
+            data-testid={`carousel-indicator-${index}`}
+          />
+        ))}
       </div>
     </div>
   );
