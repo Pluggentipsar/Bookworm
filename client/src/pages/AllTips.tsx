@@ -63,18 +63,18 @@ export default function AllTips() {
   };
 
   return (
-    <section className="py-20 bg-dark-elevated min-h-screen" data-testid="all-tips-page">
+    <section className="py-8 md:py-20 bg-dark-elevated min-h-screen" data-testid="all-tips-page">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4" data-testid="page-title">Alla Boktips</h2>
-          <p className="text-text-secondary text-lg">Bläddra igenom alla våra elevrecensioner</p>
+        <div className="text-center mb-8 md:mb-12">
+          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4" data-testid="page-title">Alla Boktips</h2>
+          <p className="text-text-secondary text-base md:text-lg">Bläddra igenom alla våra elevrecensioner</p>
         </div>
 
         {/* Filters and Sorting */}
-        <div className="mb-8 flex flex-wrap gap-4 justify-between items-center" data-testid="filters-section">
-          <div className="flex gap-4 flex-wrap">
+        <div className="mb-6 md:mb-8 space-y-4 md:space-y-0 md:flex md:flex-wrap md:gap-4 md:justify-between md:items-center" data-testid="filters-section">
+          <div className="flex gap-2 md:gap-4 flex-wrap">
             <Select value={sortBy} onValueChange={handleSortChange}>
-              <SelectTrigger className="w-48 bg-dark-surface border-gray-600" data-testid="sort-select">
+              <SelectTrigger className="w-full sm:w-48 bg-dark-surface border-gray-600" data-testid="sort-select">
                 <SelectValue placeholder="Sortera efter..." />
               </SelectTrigger>
               <SelectContent>
@@ -87,7 +87,7 @@ export default function AllTips() {
             </Select>
             
             <Select value={itemsPerPage.toString()} onValueChange={handleItemsPerPageChange}>
-              <SelectTrigger className="w-48 bg-dark-surface border-gray-600" data-testid="items-per-page-select">
+              <SelectTrigger className="w-full sm:w-48 bg-dark-surface border-gray-600" data-testid="items-per-page-select">
                 <SelectValue placeholder="Visa per sida" />
               </SelectTrigger>
               <SelectContent>
@@ -105,7 +105,7 @@ export default function AllTips() {
               placeholder="Sök böcker..."
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              className="pl-10 w-64 bg-dark-surface border-gray-600 text-text-primary placeholder-text-muted"
+              className="pl-10 w-full md:w-64 bg-dark-surface border-gray-600 text-text-primary placeholder-text-muted"
               data-testid="search-input"
             />
           </div>
@@ -124,7 +124,7 @@ export default function AllTips() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8" data-testid="books-grid">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-8" data-testid="books-grid">
               {paginatedBooks.map((book) => (
                 <BookCard key={book.id} book={book} />
               ))}

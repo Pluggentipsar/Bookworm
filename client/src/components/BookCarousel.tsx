@@ -265,10 +265,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
                 </blockquote>
               )}
 
-              {/* Reviewer */}
-              <div className="text-sm md:text-sm text-[#a7a7b0] mt-1 md:mt-2" data-testid="book-reviewer">
-                — {currentBook.reviewerName}
-              </div>
+
             </div>
 
             {/* Progress Bar */}

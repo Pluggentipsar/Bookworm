@@ -46,7 +46,7 @@ export default function BookCard({ book, className }: BookCardProps) {
             : book.reviewText}"
         </p>
       )}
-      <p className="text-text-muted text-xs" data-testid="book-reviewer">- {book.reviewerName}</p>
+
     </div>
   );
 }

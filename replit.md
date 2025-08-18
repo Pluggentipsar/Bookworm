@@ -6,6 +6,11 @@ This is a Swedish book review platform called "TTC:s Boktips" that allows studen
 
 Preferred communication style: Simple, everyday language.
 
+## Privacy Requirements
+- Student names (reviewerName) should only be visible in the admin panel
+- Public-facing carousel and book listings should not display student reviewer names
+- This maintains student privacy while allowing admin oversight
+
 # System Architecture
 
 ## Frontend Architecture
@@ -19,8 +24,9 @@ Preferred communication style: Simple, everyday language.
 ## Styling and Design
 - **Tailwind CSS**: Utility-first CSS framework with custom design tokens
 - **Dark Theme**: Custom color scheme with accent gold highlighting
-- **Responsive Design**: Mobile-first approach with adaptive layouts
+- **Responsive Design**: Mobile-first approach with adaptive layouts optimized for all screen sizes
 - **Custom Components**: Reusable UI components like BookCard, BookCarousel, and StarRating
+- **Mobile Optimization**: Reduced padding, smaller text sizes, and compact layouts for mobile devices
 
 ## Backend Architecture
 - **Express.js**: RESTful API server with TypeScript
