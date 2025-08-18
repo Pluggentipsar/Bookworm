@@ -8,31 +8,30 @@ export default function Home() {
   });
 
   return (
-    <main className="pt-16 pb-12 bg-black min-h-screen" data-testid="home-page">
-      {/* Hero Section */}
-      <section className="relative py-12">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-white" data-testid="hero-title">
-            Upptäck din nästa 
-            <span className="text-accent-gold"> favorit</span>
+    <main className="pt-16 bg-black min-h-screen overflow-hidden" data-testid="home-page">
+      {/* Compact Hero Section with Integrated Carousel */}
+      <section className="relative h-screen flex flex-col">
+        <div className="max-w-7xl mx-auto px-4 text-center pt-8">
+          <h1 className="text-4xl md:text-5xl font-bold mb-3 text-white" data-testid="hero-title">
+            TTC:s Boktips
+            <span className="text-accent-gold"> ⭐</span>
           </h1>
-          <p className="text-xl text-gray-300 mb-12 max-w-2xl mx-auto" data-testid="hero-subtitle">
+          <p className="text-lg text-gray-300 mb-8 max-w-2xl mx-auto" data-testid="hero-subtitle">
             Utforska boktips från våra elever och hitta din nästa spännande läsupplevelse
           </p>
         </div>
-      </section>
-      
-      {/* Carousel Section */}
-      <section className="relative py-16">
-        <div className="max-w-7xl mx-auto">
-          {/* Carousel */}
-          {isLoading ? (
-            <div className="flex justify-center items-center py-20" data-testid="carousel-loading">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent-gold"></div>
-            </div>
-          ) : (
-            <BookCarousel books={featuredBooks} />
-          )}
+        
+        {/* Integrated Carousel */}
+        <div className="flex-1 flex items-center justify-center">
+          <div className="max-w-7xl mx-auto w-full">
+            {isLoading ? (
+              <div className="flex justify-center items-center py-20" data-testid="carousel-loading">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent-gold"></div>
+              </div>
+            ) : (
+              <BookCarousel books={featuredBooks} />
+            )}
+          </div>
         </div>
       </section>
     </main>
