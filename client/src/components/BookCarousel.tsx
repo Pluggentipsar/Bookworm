@@ -86,7 +86,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
       </div>
 
       {/* Main Stage */}
-      <div className="relative w-full h-full min-h-screen md:min-h-0 flex items-center justify-center pt-16 pb-20 md:pt-0 md:pb-0" style={{ perspective: '1600px' }}>
+      <div className="relative w-full h-full min-h-[calc(100vh-2rem)] md:min-h-0 flex items-center justify-center py-4 md:pt-0 md:pb-0" style={{ perspective: '1600px' }}>
         
         {/* Ghost Previews (Side Covers) - Hidden on Mobile */}
         {books.length > 1 && (
@@ -155,9 +155,9 @@ export default function BookCarousel({ books }: BookCarouselProps) {
         {currentBook && (
           <div 
             className={cn(
-              "relative mx-4 md:mx-16 my-4 md:my-8 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[22px] border border-white/6 shadow-2xl transition-all duration-900 z-20",
-              "grid grid-cols-1 md:grid-cols-5 gap-4 md:gap-7 p-4 md:p-7",
-              "max-h-[calc(100vh-10rem)] md:max-h-none overflow-hidden",
+              "relative mx-4 md:mx-16 my-2 md:my-8 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[22px] border border-white/6 shadow-2xl transition-all duration-900 z-20",
+              "grid grid-cols-1 md:grid-cols-5 gap-3 md:gap-7 p-3 md:p-7",
+              "max-h-[calc(100vh-6rem)] md:max-h-none overflow-hidden",
               isTransitioning ? "opacity-0 scale-[0.98] blur-sm" : "opacity-100 scale-100 blur-0"
             )}
             style={{
@@ -221,7 +221,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
             </div>
 
             {/* Book Info */}
-            <div className="col-span-1 md:col-span-3 flex flex-col justify-center gap-3 md:gap-4 text-center md:text-left" style={{ transformStyle: 'preserve-3d' }}>
+            <div className="col-span-1 md:col-span-3 flex flex-col justify-center gap-2 md:gap-4 text-center md:text-left" style={{ transformStyle: 'preserve-3d' }}>
               
               {/* Badge */}
               <div className="inline-flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2 md:py-3 rounded-full bg-gradient-to-r from-white/7 to-white/2 border border-white/8 w-fit shadow-lg mx-auto md:mx-0">
@@ -253,10 +253,10 @@ export default function BookCarousel({ books }: BookCarouselProps) {
               {/* Review */}
               {currentBook.reviewText && (
                 <blockquote 
-                  className="text-base md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium"
+                  className="text-sm md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium"
                   style={{
                     display: '-webkit-box',
-                    WebkitLineClamp: 3,
+                    WebkitLineClamp: 2,
                     WebkitBoxOrient: 'vertical',
                     overflow: 'hidden'
                   }}
@@ -320,7 +320,7 @@ export default function BookCarousel({ books }: BookCarouselProps) {
       </div>
 
       {/* Mobile Navigation Indicators */}
-      <div className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-30">
+      <div className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-30 bg-black/20 backdrop-blur-sm px-3 py-2 rounded-full">
         {books.map((_, index) => (
           <button
             key={index}
