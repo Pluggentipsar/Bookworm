@@ -1,11 +1,27 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBookReviewSchema, updateBookReviewSchema } from "@shared/schema";
+import { insertBookReviewSchema, updateBookReviewSchema, type User } from "@shared/schema";
 import { ObjectStorageService } from "./objectStorage";
+import { setupAuth, isAuthenticated, isTeacher } from "./replitAuth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const objectStorageService = new ObjectStorageService();
+
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
 
   // Book Reviews API Routes
   
@@ -31,8 +47,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get pending reviews for admin
-  app.get("/api/reviews/pending", async (req, res) => {
+  // Get pending reviews for admin (teachers only)
+  app.get("/api/reviews/pending", isAuthenticated, isTeacher, async (req, res) => {
     try {
       const pendingReviews = await storage.getPendingBookReviews();
       res.json(pendingReviews);
@@ -75,8 +91,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Update book review (admin only)
-  app.put("/api/reviews/:id", async (req, res) => {
+  // Update book review (teachers only)  
+  app.put("/api/reviews/:id", isAuthenticated, isTeacher, async (req, res) => {
     try {
       const { id } = req.params;
       const validatedData = updateBookReviewSchema.parse(req.body);
@@ -97,8 +113,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Delete book review (admin only)
-  app.delete("/api/reviews/:id", async (req, res) => {
+  // Delete book review (teachers only)
+  app.delete("/api/reviews/:id", isAuthenticated, isTeacher, async (req, res) => {
     try {
       const { id } = req.params;
       const deleted = await storage.deleteBookReview(id);

@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, X, Eye, Printer, Download, Edit, Trash2 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { isUnauthorizedError, isForbiddenError } from "@/lib/authUtils";
 import { type BookReview } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -16,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import StarRating from "@/components/StarRating";
 
 export default function Admin() {
+  const { user, isLoading: authLoading, isAuthenticated, isTeacher } = useAuth();
   const [printSettings, setPrintSettings] = useState({
     selection: "all",
     selectedBooks: [] as string[],
@@ -32,6 +35,31 @@ export default function Admin() {
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Redirect to login if not authenticated or not a teacher
+  useEffect(() => {
+    if (!authLoading && (!isAuthenticated || !isTeacher)) {
+      if (!isAuthenticated) {
+        toast({
+          title: "Inloggning krävs",
+          description: "Du måste logga in för att komma åt admin-panelen.",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/login";
+        }, 1000);
+      } else if (!isTeacher) {
+        toast({
+          title: "Åtkomst nekad",
+          description: "Endast lärare kan komma åt admin-panelen.",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/";
+        }, 1000);
+      }
+    }
+  }, [authLoading, isAuthenticated, isTeacher, toast]);
 
   const { data: pendingReviews = [], isLoading: isLoadingPending } = useQuery<BookReview[]>({
     queryKey: ["/api/reviews/pending"],
@@ -460,9 +488,19 @@ export default function Admin() {
   return (
     <section className="py-6 md:py-20 bg-dark-elevated min-h-screen" data-testid="admin-page">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-6 md:mb-12">
-          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4" data-testid="admin-title">Admin Panel</h2>
-          <p className="text-text-secondary text-sm md:text-lg">Hantera boktips och inställningar</p>
+        <div className="flex flex-col sm:flex-row justify-between items-center mb-6 md:mb-12 gap-4">
+          <div className="text-center sm:text-left">
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4" data-testid="admin-title">Admin Panel</h2>
+            <p className="text-text-secondary text-sm md:text-lg">Hantera boktips och inställningar</p>
+          </div>
+          <Button 
+            onClick={() => window.location.href = '/api/logout'}
+            variant="outline"
+            className="bg-dark-surface border-text-secondary text-white hover:bg-red-600 hover:border-red-600"
+            data-testid="logout-button"
+          >
+            Logga ut
+          </Button>
         </div>
 
         <Tabs defaultValue="reviews" className="w-full">
