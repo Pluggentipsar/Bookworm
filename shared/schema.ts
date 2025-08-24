@@ -8,6 +8,7 @@ export const bookReviews = pgTable("book_reviews", {
   title: text("title").notNull(),
   author: text("author").notNull(),
   reviewerName: text("reviewer_name").notNull(),
+  studentClass: text("student_class").notNull(), // e.g., "9A", "9B", "10C"
   rating: integer("rating").notNull(), // 1-5 stars
   reviewText: text("review_text"),
   coverImagePath: text("cover_image_path"),

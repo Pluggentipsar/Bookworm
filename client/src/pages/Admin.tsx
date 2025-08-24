@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, X, Eye, Printer, Download, Edit, Trash2 } from "lucide-react";
+import { Check, X, Eye, Printer, Download, Edit, Trash2, BarChart3, Filter } from "lucide-react";
 import { type BookReview } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -15,6 +15,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import StarRating from "@/components/StarRating";
 
+interface BookStat {
+  title: string;
+  author: string;
+  reviewCount: number;
+  averageRating: number;
+  coverImagePath: string | null;
+  reviews: BookReview[];
+}
+
 export default function Admin() {
   const [printSettings, setPrintSettings] = useState({
     selection: "all",
@@ -27,6 +36,8 @@ export default function Admin() {
     },
   });
   
+  const [classFilter, setClassFilter] = useState<string>("");
+  const [selectedBookStat, setSelectedBookStat] = useState<BookStat | null>(null);
   const [editingReview, setEditingReview] = useState<BookReview | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
 
@@ -40,6 +51,13 @@ export default function Admin() {
   const { data: allReviews = [] } = useQuery<BookReview[]>({
     queryKey: ["/api/reviews"],
   });
+
+  const { data: bookStats = [] } = useQuery<BookStat[]>({
+    queryKey: ["/api/reviews/stats"],
+  });
+
+  // Get unique classes from all reviews for filtering
+  const uniqueClasses = Array.from(new Set(allReviews.map(review => review.studentClass))).sort();
 
   const updateReviewMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<BookReview> }) => {
@@ -466,13 +484,18 @@ export default function Admin() {
         </div>
 
         <Tabs defaultValue="reviews" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-dark-surface text-xs md:text-sm" data-testid="admin-tabs">
+          <TabsList className="grid w-full grid-cols-4 bg-dark-surface text-xs md:text-sm" data-testid="admin-tabs">
             <TabsTrigger value="reviews" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark text-xs md:text-sm p-2 md:p-3">
               <span className="hidden sm:inline">Hantera Recensioner</span>
               <span className="sm:hidden">Recensioner</span>
             </TabsTrigger>
+            <TabsTrigger value="stats" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark text-xs md:text-sm p-2 md:p-3">
+              <BarChart3 className="mr-1 h-3 w-3 md:h-4 md:w-4" />
+              <span className="hidden sm:inline">Bokstatistik</span>
+              <span className="sm:hidden">Statistik</span>
+            </TabsTrigger>
             <TabsTrigger value="carousel" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark text-xs md:text-sm p-2 md:p-3">
-              <span className="hidden sm:inline">Karusell Inställningar</span>
+              <span className="hidden sm:inline">Karusell</span>
               <span className="sm:hidden">Karusell</span>
             </TabsTrigger>
             <TabsTrigger value="print" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark text-xs md:text-sm p-2 md:p-3">
@@ -526,6 +549,7 @@ export default function Admin() {
                         <TableHead>Bok</TableHead>
                         <TableHead>Författare</TableHead>
                         <TableHead>Recensent</TableHead>
+                        <TableHead>Klass</TableHead>
                         <TableHead>Betyg</TableHead>
                         <TableHead>Datum</TableHead>
                         <TableHead>Åtgärder</TableHead>
@@ -550,6 +574,7 @@ export default function Admin() {
                           </TableCell>
                           <TableCell className="text-text-secondary">{review.author}</TableCell>
                           <TableCell className="text-text-secondary">{review.reviewerName}</TableCell>
+                          <TableCell className="text-text-secondary font-mono text-sm bg-dark-surface px-2 py-1 rounded">{review.studentClass}</TableCell>
                           <TableCell>
                             <StarRating rating={review.rating} readonly size="sm" />
                           </TableCell>
@@ -582,6 +607,101 @@ export default function Admin() {
                   </Table>
                 </div>
               )}
+            </div>
+          </TabsContent>
+
+          {/* Book Statistics Tab */}
+          <TabsContent value="stats" className="mt-4 md:mt-8">
+            <div className="bg-dark-surface rounded-xl p-4 md:p-6" data-testid="stats-tab">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 md:mb-6 gap-3">
+                <h3 className="text-lg md:text-xl font-semibold">Bokstatistik - Populäraste böckerna</h3>
+                <div className="flex items-center space-x-3">
+                  <Filter className="h-4 w-4 text-text-muted" />
+                  <Select value={classFilter} onValueChange={setClassFilter}>
+                    <SelectTrigger className="w-48 bg-dark-surface border-gray-600">
+                      <SelectValue placeholder="Filtrera efter klass" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Alla klasser</SelectItem>
+                      {uniqueClasses.map((cls) => (
+                        <SelectItem key={cls} value={cls}>{cls}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid gap-4">
+                {bookStats
+                  .filter(stat => !classFilter || stat.reviews.some(r => r.studentClass === classFilter))
+                  .map((bookStat, index) => {
+                    const filteredReviews = classFilter 
+                      ? bookStat.reviews.filter(r => r.studentClass === classFilter)
+                      : bookStat.reviews;
+                    
+                    return (
+                      <div
+                        key={`${bookStat.title}-${bookStat.author}`}
+                        className="bg-dark rounded-lg p-4 border border-gray-600 hover:border-accent-gold/50 transition-colors"
+                        data-testid={`book-stat-${index}`}
+                      >
+                        <div className="flex items-start space-x-4">
+                          {bookStat.coverImagePath ? (
+                            <img
+                              src={bookStat.coverImagePath}
+                              alt="Bokframsida"
+                              className="w-16 h-24 object-cover rounded flex-shrink-0"
+                            />
+                          ) : (
+                            <div className="w-16 h-24 bg-dark-elevated rounded flex items-center justify-center text-xs flex-shrink-0">📚</div>
+                          )}
+                          
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-semibold text-lg mb-1">{bookStat.title}</h4>
+                            <p className="text-text-secondary mb-3">av {bookStat.author}</p>
+                            
+                            <div className="flex flex-wrap gap-4 mb-3">
+                              <div className="flex items-center space-x-2">
+                                <span className="text-2xl font-bold text-accent-gold">{filteredReviews.length}</span>
+                                <span className="text-sm text-text-secondary">
+                                  {filteredReviews.length === 1 ? 'elev har läst' : 'elever har läst'}
+                                </span>
+                              </div>
+                              
+                              <div className="flex items-center space-x-2">
+                                <div className="flex items-center">
+                                  {'★'.repeat(Math.round(bookStat.averageRating))}
+                                  {'☆'.repeat(5 - Math.round(bookStat.averageRating))}
+                                </div>
+                                <span className="text-sm text-text-secondary">
+                                  {bookStat.averageRating.toFixed(1)} i snitt
+                                </span>
+                              </div>
+                            </div>
+                            
+                            <div className="flex flex-wrap gap-1 mb-3">
+                              {Array.from(new Set(filteredReviews.map(r => r.studentClass))).sort().map(cls => (
+                                <span key={cls} className="px-2 py-1 bg-dark-surface rounded text-xs font-mono">
+                                  {cls}
+                                </span>
+                              ))}
+                            </div>
+
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setSelectedBookStat(bookStat)}
+                              className="text-xs"
+                            >
+                              <Eye className="mr-2 h-3 w-3" />
+                              Visa alla recensioner ({filteredReviews.length})
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
           </TabsContent>
 
@@ -859,6 +979,78 @@ export default function Admin() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Dialog for showing all reviews of a specific book */}
+      <Dialog open={!!selectedBookStat} onOpenChange={() => setSelectedBookStat(null)}>
+        <DialogContent className="max-w-4xl max-h-[80vh] bg-dark-surface text-text-primary">
+          {selectedBookStat && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-xl font-bold">
+                  Alla recensioner för "{selectedBookStat.title}"
+                </DialogTitle>
+                <p className="text-text-secondary">
+                  av {selectedBookStat.author} • {selectedBookStat.reviewCount} recensioner
+                </p>
+              </DialogHeader>
+              
+              <div className="overflow-y-auto max-h-[60vh] pr-4">
+                <div className="space-y-4">
+                  {selectedBookStat.reviews.map((review, index) => (
+                    <div key={review.id} className="bg-dark rounded-lg p-4 border border-gray-600">
+                      <div className="flex justify-between items-start mb-3">
+                        <div>
+                          <h4 className="font-medium text-lg">{review.reviewerName}</h4>
+                          <div className="flex items-center gap-3 text-sm text-text-secondary">
+                            <span>Klass: <span className="font-mono bg-dark-surface px-2 py-1 rounded">{review.studentClass}</span></span>
+                            <span>•</span>
+                            <span>{new Date(review.createdAt || 0).toLocaleDateString('sv-SE')}</span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <StarRating rating={review.rating} readonly size="sm" />
+                          <div className="flex items-center gap-2 mt-2">
+                            <Button
+                              size="sm"
+                              variant={review.isFeatured ? "default" : "outline"}
+                              onClick={() => handleToggleFeatured(review.id, review.isFeatured)}
+                              className="text-xs"
+                            >
+                              {review.isFeatured ? "I karusell" : "Lägg till i karusell"}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleEdit(review)}
+                              className="text-xs"
+                            >
+                              <Edit className="h-3 w-3" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => handleDelete(review.id)}
+                              className="text-xs"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {review.reviewText && (
+                        <div className="bg-dark-elevated p-3 rounded border-l-4 border-accent-gold">
+                          <p className="text-sm italic text-text-primary">{review.reviewText}</p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
@@ -879,6 +1071,7 @@ function EditReviewForm({
     reviewText: review.reviewText || '',
     rating: review.rating,
     reviewerName: review.reviewerName || '',
+    studentClass: review.studentClass || '',
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -915,6 +1108,17 @@ function EditReviewForm({
           value={formData.reviewerName}
           onChange={(e) => setFormData(prev => ({ ...prev, reviewerName: e.target.value }))}
           className="bg-dark-elevated border-gray-600"
+          required
+        />
+      </div>
+      <div>
+        <Label htmlFor="studentClass">Klass</Label>
+        <Input
+          id="studentClass"
+          value={formData.studentClass}
+          onChange={(e) => setFormData(prev => ({ ...prev, studentClass: e.target.value }))}
+          className="bg-dark-elevated border-gray-600"
+          placeholder="t.ex. 9A, 10B, Bygg1"
           required
         />
       </div>

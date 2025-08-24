@@ -49,16 +49,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Search reviews
   app.get("/api/reviews/search", async (req, res) => {
     try {
-      const { q } = req.query;
+      const { q, studentClass } = req.query;
       if (!q || typeof q !== 'string') {
         return res.status(400).json({ error: "Query parameter 'q' is required" });
       }
       
       const results = await storage.searchBookReviews(q);
-      const approvedResults = results.filter(review => review.isApproved);
+      let approvedResults = results.filter(review => review.isApproved);
+      
+      // Filter by student class if provided
+      if (studentClass && typeof studentClass === 'string') {
+        approvedResults = approvedResults.filter(review => 
+          review.studentClass.toLowerCase().includes(studentClass.toLowerCase())
+        );
+      }
+      
       res.json(approvedResults);
     } catch (error) {
       console.error("Error searching reviews:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Get book statistics (how many reviews per book)
+  app.get("/api/reviews/stats", async (req, res) => {
+    try {
+      const reviews = await storage.getApprovedBookReviews();
+      const stats = new Map();
+      
+      reviews.forEach(review => {
+        const bookKey = `${review.title.toLowerCase()}|${review.author.toLowerCase()}`;
+        if (!stats.has(bookKey)) {
+          stats.set(bookKey, {
+            title: review.title,
+            author: review.author,
+            reviewCount: 0,
+            averageRating: 0,
+            coverImagePath: review.coverImagePath,
+            reviews: []
+          });
+        }
+        
+        const bookStat = stats.get(bookKey);
+        bookStat.reviewCount++;
+        bookStat.reviews.push(review);
+        bookStat.averageRating = bookStat.reviews.reduce((sum: number, r: any) => sum + r.rating, 0) / bookStat.reviews.length;
+      });
+      
+      const bookStats = Array.from(stats.values()).sort((a, b) => b.reviewCount - a.reviewCount);
+      res.json(bookStats);
+    } catch (error) {
+      console.error("Error getting book stats:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Get all reviews filtered by class
+  app.get("/api/reviews/by-class", async (req, res) => {
+    try {
+      const { studentClass } = req.query;
+      const reviews = await storage.getApprovedBookReviews();
+      
+      if (studentClass && typeof studentClass === 'string') {
+        const filtered = reviews.filter(review => 
+          review.studentClass.toLowerCase().includes(studentClass.toLowerCase())
+        );
+        res.json(filtered);
+      } else {
+        res.json(reviews);
+      }
+    } catch (error) {
+      console.error("Error fetching reviews by class:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });
