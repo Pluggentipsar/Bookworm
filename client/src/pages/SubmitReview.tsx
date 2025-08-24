@@ -408,9 +408,9 @@ export default function SubmitReview() {
                           buttonClassName="w-full"
                         >
                           <div className="border-2 border-dashed border-gray-600 rounded-lg p-4 md:p-8 text-center hover:border-accent-gold transition-colors">
-                            <Upload className="mx-auto h-8 md:h-12 w-8 md:w-12 text-text-muted mb-2 md:mb-4" />
-                            <p className="text-text-secondary mb-1 md:mb-2 text-sm md:text-base">Ladda upp en bild på bokframsidan</p>
-                            <p className="text-xs md:text-sm text-text-muted">eller låt oss hämta den automatiskt via Google Books</p>
+                            <Upload className="mx-auto h-8 md:h-12 w-8 md:w-12 text-text-muted mb-3 md:mb-4" />
+                            <p className="text-text-secondary mb-2 md:mb-2 text-sm md:text-base leading-relaxed">Ladda upp en bild på bokframsidan</p>
+                            <p className="text-xs md:text-sm text-text-muted leading-relaxed">eller låt oss hämta den automatiskt via Google Books</p>
                           </div>
                         </ObjectUploader>
                       </div>

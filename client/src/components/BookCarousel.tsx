@@ -269,7 +269,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
               {/* Review - Show more text on mobile */}
               {currentBook.reviewText && (
                 <blockquote 
-                  className="text-xs md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium px-2 md:px-0"
+                  className="text-xs md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium px-2 md:px-0 mb-3 md:mb-0"
                   style={{
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
