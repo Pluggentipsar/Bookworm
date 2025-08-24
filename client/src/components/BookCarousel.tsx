@@ -86,7 +86,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
   const nextBook = books[(currentIndex + 1) % books.length];
 
   return (
-    <div className="relative w-full h-[60vh] sm:h-[65vh] md:h-[70vh] lg:h-[75vh] xl:h-[80vh] overflow-hidden bg-transparent" data-testid="book-carousel">
+    <div className="relative w-full h-[55vh] sm:h-[65vh] md:h-[70vh] lg:h-[75vh] xl:h-[80vh] overflow-hidden bg-transparent" data-testid="book-carousel">
       {/* Minimal Background */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-transparent" />
@@ -103,7 +103,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
       </div>
 
       {/* Main Stage */}
-      <div className="relative w-full h-full flex items-center justify-center px-2 py-4 pb-16 md:px-0 md:py-0 md:pb-0" style={{ perspective: '1600px' }}>
+      <div className="relative w-full h-full flex items-center justify-center px-1 py-2 pb-16 md:px-0 md:py-0 md:pb-0" style={{ perspective: '1600px' }}>
         
         {/* Ghost Previews (Side Covers) - Hidden on Mobile */}
         {books.length > 1 && (
@@ -172,8 +172,8 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
         {currentBook && (
           <div 
             className={cn(
-              "relative mx-2 md:mx-16 my-2 md:my-8 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[18px] md:rounded-[22px] border border-white/6 shadow-2xl transition-all duration-900 z-20",
-              "grid grid-cols-1 md:grid-cols-5 gap-3 md:gap-7 p-3 md:p-7",
+              "relative mx-1 md:mx-16 my-1 md:my-8 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[14px] md:rounded-[22px] border border-white/6 shadow-2xl transition-all duration-900 z-20",
+              "grid grid-cols-1 md:grid-cols-5 gap-2 md:gap-7 p-2 md:p-7",
               isTransitioning ? "opacity-0 scale-[0.98] blur-sm" : "opacity-100 scale-100 blur-0"
             )}
             style={{
@@ -188,7 +188,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
             {/* Book Cover */}
             <div className="col-span-1 md:col-span-2 relative mx-auto md:mx-0">
               <div 
-                className="relative rounded-[12px] md:rounded-[14px] overflow-hidden shadow-2xl aspect-[3/4.2] w-32 md:w-full max-w-sm"
+                className="relative rounded-[10px] md:rounded-[14px] overflow-hidden shadow-2xl aspect-[3/4.2] w-28 md:w-full max-w-sm"
                 style={{
                   boxShadow: '0 18px 50px rgba(0,0,0,0.6)',
                   transformStyle: 'preserve-3d'
@@ -237,42 +237,42 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
             </div>
 
             {/* Book Info */}
-            <div className="col-span-1 md:col-span-3 flex flex-col justify-center gap-2 md:gap-4 text-center md:text-left" style={{ transformStyle: 'preserve-3d' }}>
+            <div className="col-span-1 md:col-span-3 flex flex-col justify-center gap-1 md:gap-4 text-center md:text-left" style={{ transformStyle: 'preserve-3d' }}>
               
               {/* Badge */}
-              <div className="inline-flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2 md:py-3 rounded-full bg-gradient-to-r from-white/7 to-white/2 border border-white/8 w-fit shadow-lg mx-auto md:mx-0">
-                <span className="text-base md:text-xl">📚</span>
-                <span className="text-white font-medium text-sm md:text-base">Elevtips</span>
+              <div className="inline-flex items-center gap-1 md:gap-3 px-2 md:px-4 py-1 md:py-3 rounded-full bg-gradient-to-r from-white/7 to-white/2 border border-white/8 w-fit shadow-lg mx-auto md:mx-0">
+                <span className="text-sm md:text-xl">📚</span>
+                <span className="text-white font-medium text-xs md:text-base">Elevtips</span>
               </div>
 
               {/* Title */}
-              <h2 className="text-xl md:text-3xl lg:text-4xl xl:text-5xl font-black leading-tight text-white mb-0">
+              <h2 className="text-base md:text-3xl lg:text-4xl xl:text-5xl font-black leading-tight text-white mb-0">
                 {currentBook.title}
               </h2>
 
               {/* Author */}
-              <p className="text-base md:text-lg lg:text-xl text-[#a7a7b0] -mt-1">av {currentBook.author}</p>
+              <p className="text-sm md:text-lg lg:text-xl text-[#a7a7b0] -mt-1">av {currentBook.author}</p>
 
               {/* Rating */}
-              <div className="flex items-center gap-2 md:gap-3 justify-center md:justify-start">
+              <div className="flex items-center gap-1 md:gap-3 justify-center md:justify-start">
                 <StarRating 
                   rating={currentBook.rating} 
                   readonly 
                   size="sm"
-                  className="md:scale-110"
+                  className="scale-90 md:scale-110"
                 />
-                <span className="text-base md:text-lg font-bold text-[#ffd166]">
+                <span className="text-sm md:text-lg font-bold text-[#ffd166]">
                   {currentBook.rating}/5
                 </span>
               </div>
 
-              {/* Review - Only show first part on mobile */}
+              {/* Review - Show more text on mobile */}
               {currentBook.reviewText && (
                 <blockquote 
-                  className="text-sm md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium"
+                  className="text-xs md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium px-2 md:px-0"
                   style={{
                     display: '-webkit-box',
-                    WebkitLineClamp: 1,
+                    WebkitLineClamp: 2,
                     WebkitBoxOrient: 'vertical',
                     overflow: 'hidden'
                   }}
@@ -287,7 +287,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
 
             {/* Progress Bar */}
             <div 
-              className="absolute left-3 md:left-6 right-3 md:right-6 bottom-3 md:bottom-5 h-1 bg-white/8 overflow-hidden rounded-full border border-white/6"
+              className="absolute left-2 md:left-6 right-2 md:right-6 bottom-2 md:bottom-5 h-1 bg-white/8 overflow-hidden rounded-full border border-white/6"
               aria-hidden="true"
             >
               <div 
@@ -306,16 +306,16 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
 
 
       {/* Mobile Navigation Indicators */}
-      <div className="md:hidden absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-50 bg-black/60 backdrop-blur-sm px-4 py-2 rounded-full border border-white/10">
+      <div className="md:hidden absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-50 bg-black/60 backdrop-blur-sm px-3 py-2 rounded-full border border-white/10">
         {books.map((_, index) => (
           <button
             key={index}
             onClick={() => goToSlide(index)}
             className={cn(
-              "w-3 h-3 rounded-full transition-all duration-300",
+              "w-4 h-4 rounded-full transition-all duration-300 touch-manipulation",
               index === currentIndex
                 ? "bg-accent-gold opacity-100 scale-125"
-                : "bg-white/40 opacity-60 hover:opacity-80"
+                : "bg-white/40 opacity-60 hover:opacity-80 active:scale-110"
             )}
             data-testid={`carousel-indicator-${index}`}
           />

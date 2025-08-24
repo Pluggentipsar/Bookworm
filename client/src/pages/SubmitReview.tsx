@@ -254,22 +254,22 @@ export default function SubmitReview() {
   };
 
   return (
-    <section className="py-8 md:py-20 bg-dark min-h-screen" data-testid="submit-review-page">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8 md:mb-12">
-          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4" data-testid="page-title">Lämna en Bokrecension</h2>
-          <p className="text-text-secondary text-base md:text-lg">Dela dina tankar om en bok och inspirera andra att läsa</p>
+    <section className="py-4 md:py-20 bg-dark min-h-screen" data-testid="submit-review-page">
+      <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="text-center mb-6 md:mb-12">
+          <h2 className="text-xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-4" data-testid="page-title">Lämna en Bokrecension</h2>
+          <p className="text-text-secondary text-sm md:text-lg">Dela dina tankar om en bok och inspirera andra att läsa</p>
         </div>
 
         <Form {...form}>
           <form 
             onSubmit={form.handleSubmit(onSubmit)} 
-            className="bg-dark-elevated rounded-xl p-4 md:p-8 book-cover-shadow"
+            className="bg-dark-elevated rounded-xl p-3 md:p-8 book-cover-shadow"
             data-testid="review-form"
           >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-8">
               {/* Left Column */}
-              <div className="space-y-4 md:space-y-6">
+              <div className="space-y-3 md:space-y-6">
                 <FormField
                   control={form.control}
                   name="title"
@@ -374,7 +374,7 @@ export default function SubmitReview() {
               </div>
 
               {/* Right Column */}
-              <div className="space-y-4 md:space-y-6">
+              <div className="space-y-3 md:space-y-6">
                 <div>
                   <FormLabel>Bokframsida</FormLabel>
                   <div className="mt-2">
@@ -399,7 +399,7 @@ export default function SubmitReview() {
                         </Button>
                       </div>
                     ) : (
-                      <div className="space-y-4">
+                      <div className="space-y-3">
                         <ObjectUploader
                           maxNumberOfFiles={1}
                           maxFileSize={10485760} // 10MB
@@ -407,10 +407,10 @@ export default function SubmitReview() {
                           onComplete={handleUploadComplete}
                           buttonClassName="w-full"
                         >
-                          <div className="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center hover:border-accent-gold transition-colors">
-                            <Upload className="mx-auto h-12 w-12 text-text-muted mb-4" />
-                            <p className="text-text-secondary mb-2">Ladda upp en bild på bokframsidan</p>
-                            <p className="text-sm text-text-muted">eller låt oss hämta den automatiskt via Google Books</p>
+                          <div className="border-2 border-dashed border-gray-600 rounded-lg p-4 md:p-8 text-center hover:border-accent-gold transition-colors">
+                            <Upload className="mx-auto h-8 md:h-12 w-8 md:w-12 text-text-muted mb-2 md:mb-4" />
+                            <p className="text-text-secondary mb-1 md:mb-2 text-sm md:text-base">Ladda upp en bild på bokframsidan</p>
+                            <p className="text-xs md:text-sm text-text-muted">eller låt oss hämta den automatiskt via Google Books</p>
                           </div>
                         </ObjectUploader>
                       </div>
@@ -443,7 +443,7 @@ export default function SubmitReview() {
 
             {/* Google Books Suggestions - Always show when searching or have suggestions */}
             {(googleBookSuggestions.length > 0 || isSearchingBooks) && (
-              <div className="mt-6 p-4 bg-dark-surface rounded-lg border border-gray-600" data-testid="google-books-suggestions">
+              <div className="mt-4 md:mt-6 p-3 md:p-4 bg-dark-surface rounded-lg border border-gray-600" data-testid="google-books-suggestions">
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-sm font-medium">Förslag från Google Books:</h4>
                   {googleBookSuggestions.length > 0 && (
@@ -457,27 +457,27 @@ export default function SubmitReview() {
                     <span className="text-sm text-text-muted">Söker efter böcker...</span>
                   </div>
                 ) : (
-                  <div className="max-h-80 overflow-y-auto space-y-2 pr-2 -mr-2">
+                  <div className="max-h-60 md:max-h-80 overflow-y-auto space-y-1 md:space-y-2 pr-2 -mr-2">
                     {googleBookSuggestions.map((book) => (
                       <button
                         key={book.id}
                         type="button"
                         onClick={() => selectGoogleBook(book)}
-                        className="w-full text-left p-3 bg-dark hover:bg-dark-elevated rounded-lg transition-colors border border-transparent hover:border-accent-gold/30"
+                        className="w-full text-left p-2 md:p-3 bg-dark hover:bg-dark-elevated rounded-lg transition-colors border border-transparent hover:border-accent-gold/30"
                         data-testid={`google-book-${book.id}`}
                       >
-                        <div className="flex items-center space-x-3">
+                        <div className="flex items-center space-x-2 md:space-x-3">
                           {book.volumeInfo.imageLinks?.thumbnail ? (
                             <img 
                               src={book.volumeInfo.imageLinks.thumbnail} 
                               alt="Bokframsida"
-                              className="w-12 h-16 object-cover rounded flex-shrink-0"
+                              className="w-10 md:w-12 h-14 md:h-16 object-cover rounded flex-shrink-0"
                             />
                           ) : (
-                            <div className="w-12 h-16 bg-dark-elevated rounded flex items-center justify-center text-xs flex-shrink-0">📚</div>
+                            <div className="w-10 md:w-12 h-14 md:h-16 bg-dark-elevated rounded flex items-center justify-center text-xs flex-shrink-0">📚</div>
                           )}
                           <div className="min-w-0 flex-1">
-                            <p className="font-medium text-sm truncate">{book.volumeInfo.title}</p>
+                            <p className="font-medium text-xs md:text-sm truncate">{book.volumeInfo.title}</p>
                             {book.volumeInfo.authors && (
                               <p className="text-text-secondary text-xs truncate">Av {book.volumeInfo.authors.join(", ")}</p>
                             )}
@@ -493,11 +493,11 @@ export default function SubmitReview() {
               </div>
             )}
 
-            <div className="mt-8 flex justify-center">
+            <div className="mt-6 md:mt-8 flex justify-center">
               <Button
                 type="submit"
                 disabled={createReviewMutation.isPending}
-                className="bg-accent-gold text-dark px-8 py-3 rounded-lg font-semibold hover:bg-accent-gold/90 transition-all duration-300 hover:transform hover:scale-105"
+                className="bg-accent-gold text-dark px-6 md:px-8 py-3 md:py-4 rounded-lg font-semibold hover:bg-accent-gold/90 transition-all duration-300 hover:transform hover:scale-105 w-full md:w-auto min-h-12 md:min-h-auto text-base md:text-lg"
                 data-testid="submit-btn"
               >
                 {createReviewMutation.isPending ? (
