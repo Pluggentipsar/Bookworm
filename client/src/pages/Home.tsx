@@ -21,39 +21,39 @@ export default function Home() {
         />
         <div className="absolute inset-0 bg-black/70" />
         {/* Header content - always visible */}
-        <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-4 text-center pt-3 sm:pt-6 md:pt-8 pb-1 flex-shrink-0">
-          <div className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-black leading-tight text-white mb-2 sm:mb-4" data-testid="tagline">
+        <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-4 text-center pt-2 sm:pt-4 md:pt-8 pb-1 flex-shrink-0">
+          <div className="text-lg sm:text-2xl md:text-4xl lg:text-5xl font-black leading-tight text-white mb-1 sm:mb-3" data-testid="tagline">
             Boktips som <span className="text-accent-gold font-black">rullar</span>
           </div>
-          <p className="text-sm sm:text-base md:text-lg lg:text-xl text-[#a7a7b0] mb-3 sm:mb-6 max-w-2xl mx-auto px-2" data-testid="hero-subtitle">
+          <p className="text-xs sm:text-sm md:text-lg lg:text-xl text-[#a7a7b0] mb-2 sm:mb-4 max-w-2xl mx-auto px-2" data-testid="hero-subtitle">
             Utforska boktips från våra elever och hitta din nästa spännande läsupplevelse
           </p>
           
           {/* Navigation Controls - moved here */}
-          <div className="flex flex-row gap-2 md:gap-3 justify-center">
+          <div className="flex flex-row gap-1 md:gap-3 justify-center">
             <button
               onClick={() => carouselRef?.goToPrevious()}
-              className="px-4 md:px-4 py-3 md:py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm min-h-12 md:min-h-auto flex items-center justify-center"
+              className="px-3 md:px-4 py-2 md:py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm min-h-10 md:min-h-auto flex items-center justify-center"
               data-testid="header-carousel-prev"
             >
               <span className="hidden md:inline">⟵ Föregående</span>
-              <span className="md:hidden text-lg">⟵</span>
+              <span className="md:hidden text-base">⟵</span>
             </button>
             <button
               onClick={() => carouselRef?.toggleAutoPlay()}
-              className="px-4 md:px-4 py-3 md:py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm min-h-12 md:min-h-auto flex items-center justify-center"
+              className="px-3 md:px-4 py-2 md:py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm min-h-10 md:min-h-auto flex items-center justify-center"
               data-testid="header-carousel-play-pause"
             >
               <span className="hidden md:inline">⏸︎ Pausa</span>
-              <span className="md:hidden text-lg">⏸︎</span>
+              <span className="md:hidden text-base">⏸︎</span>
             </button>
             <button
               onClick={() => carouselRef?.goToNext()}
-              className="px-4 md:px-4 py-3 md:py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm min-h-12 md:min-h-auto flex items-center justify-center"
+              className="px-3 md:px-4 py-2 md:py-2 rounded-lg text-white bg-black/60 border border-white/20 hover:bg-black/80 transition-all active:translate-y-0.5 text-sm md:text-base backdrop-blur-sm min-h-10 md:min-h-auto flex items-center justify-center"
               data-testid="header-carousel-next"
             >
               <span className="hidden md:inline">Nästa ⟶</span>
-              <span className="md:hidden text-lg">⟶</span>
+              <span className="md:hidden text-base">⟶</span>
             </button>
           </div>
         </div>

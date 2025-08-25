@@ -103,7 +103,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
       </div>
 
       {/* Main Stage */}
-      <div className="relative w-full h-full flex items-center justify-center px-1 py-2 pb-16 md:px-0 md:py-0 md:pb-0" style={{ perspective: '1600px' }}>
+      <div className="relative w-full h-full flex items-center justify-center px-1 py-1 pb-16 md:px-0 md:py-2 md:pb-0" style={{ perspective: '1600px' }}>
         
         {/* Ghost Previews (Side Covers) - Hidden on Mobile */}
         {books.length > 1 && (
@@ -172,8 +172,8 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
         {currentBook && (
           <div 
             className={cn(
-              "relative mx-1 md:mx-16 my-1 md:my-8 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[14px] md:rounded-[22px] border border-white/6 shadow-2xl transition-all duration-900 z-20",
-              "grid grid-cols-1 md:grid-cols-5 gap-2 md:gap-7 p-2 md:p-7",
+              "relative mx-1 md:mx-16 my-0 md:my-4 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[14px] md:rounded-[22px] border border-white/6 shadow-2xl transition-all duration-900 z-20",
+              "grid grid-cols-1 md:grid-cols-5 gap-2 md:gap-7 p-3 md:p-7",
               isTransitioning ? "opacity-0 scale-[0.98] blur-sm" : "opacity-100 scale-100 blur-0"
             )}
             style={{
