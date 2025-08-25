@@ -86,7 +86,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
   const nextBook = books[(currentIndex + 1) % books.length];
 
   return (
-    <div className="relative w-full h-[55vh] sm:h-[65vh] md:h-[70vh] lg:h-[75vh] xl:h-[80vh] overflow-hidden bg-transparent" data-testid="book-carousel">
+    <div className="relative w-full h-[65vh] sm:h-[75vh] md:h-[70vh] lg:h-[75vh] xl:h-[80vh] overflow-hidden bg-transparent" data-testid="book-carousel">
       {/* Minimal Background */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-transparent" />
@@ -188,7 +188,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
             {/* Book Cover */}
             <div className="col-span-1 md:col-span-2 relative mx-auto md:mx-0">
               <div 
-                className="relative rounded-[10px] md:rounded-[14px] overflow-hidden shadow-2xl aspect-[3/4.2] w-28 md:w-full max-w-sm"
+                className="relative rounded-[10px] md:rounded-[14px] overflow-hidden shadow-2xl aspect-[3/4.2] w-32 md:w-full max-w-sm"
                 style={{
                   boxShadow: '0 18px 50px rgba(0,0,0,0.6)',
                   transformStyle: 'preserve-3d'
@@ -269,10 +269,10 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
               {/* Review - Show more text on mobile */}
               {currentBook.reviewText && (
                 <blockquote 
-                  className="text-xs md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium px-2 md:px-0 mb-3 md:mb-0"
+                  className="text-sm md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium px-2 md:px-0 mb-3 md:mb-0"
                   style={{
                     display: '-webkit-box',
-                    WebkitLineClamp: 2,
+                    WebkitLineClamp: 4,
                     WebkitBoxOrient: 'vertical',
                     overflow: 'hidden'
                   }}
