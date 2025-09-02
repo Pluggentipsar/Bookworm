@@ -56,7 +56,6 @@ export default function SubmitReview() {
       title: "",
       author: "",
       reviewerName: "",
-      studentClass: "",
       rating: 0,
       reviewText: "",
       coverImagePath: "",
@@ -331,24 +330,6 @@ export default function SubmitReview() {
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="studentClass"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Klass/Årskurs *</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Din klass (t.ex. 9A, 10B, Bygg1)"
-                          {...field}
-                          className="bg-dark-surface border-gray-600 text-text-primary placeholder-text-muted focus:border-accent-gold"
-                          data-testid="student-class-input"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
 
                 <FormField
                   control={form.control}

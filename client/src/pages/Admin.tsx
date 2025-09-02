@@ -36,7 +36,6 @@ export default function Admin() {
     },
   });
   
-  const [classFilter, setClassFilter] = useState<string>("all");
   const [selectedBookStat, setSelectedBookStat] = useState<BookStat | null>(null);
   const [editingReview, setEditingReview] = useState<BookReview | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
@@ -56,8 +55,6 @@ export default function Admin() {
     queryKey: ["/api/reviews/stats"],
   });
 
-  // Get unique classes from all reviews for filtering
-  const uniqueClasses = Array.from(new Set(allReviews.map(review => review.studentClass))).sort();
 
   const updateReviewMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<BookReview> }) => {
@@ -549,7 +546,6 @@ export default function Admin() {
                         <TableHead>Bok</TableHead>
                         <TableHead>Författare</TableHead>
                         <TableHead>Recensent</TableHead>
-                        <TableHead>Klass</TableHead>
                         <TableHead>Betyg</TableHead>
                         <TableHead>Datum</TableHead>
                         <TableHead>Åtgärder</TableHead>
@@ -574,7 +570,6 @@ export default function Admin() {
                           </TableCell>
                           <TableCell className="text-text-secondary">{review.author}</TableCell>
                           <TableCell className="text-text-secondary">{review.reviewerName}</TableCell>
-                          <TableCell className="text-text-secondary font-mono text-sm bg-dark-surface px-2 py-1 rounded">{review.studentClass}</TableCell>
                           <TableCell>
                             <StarRating rating={review.rating} readonly size="sm" />
                           </TableCell>
@@ -615,29 +610,12 @@ export default function Admin() {
             <div className="bg-dark-surface rounded-xl p-4 md:p-6" data-testid="stats-tab">
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 md:mb-6 gap-3">
                 <h3 className="text-lg md:text-xl font-semibold">Bokstatistik - Populäraste böckerna</h3>
-                <div className="flex items-center space-x-3">
-                  <Filter className="h-4 w-4 text-text-muted" />
-                  <Select value={classFilter} onValueChange={setClassFilter}>
-                    <SelectTrigger className="w-48 bg-dark-surface border-gray-600">
-                      <SelectValue placeholder="Filtrera efter klass" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Alla klasser</SelectItem>
-                      {uniqueClasses.map((cls) => (
-                        <SelectItem key={cls} value={cls}>{cls}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
               </div>
 
               <div className="grid gap-4">
                 {bookStats
-                  .filter(stat => classFilter === "all" || !classFilter || stat.reviews.some(r => r.studentClass === classFilter))
                   .map((bookStat, index) => {
-                    const filteredReviews = (classFilter && classFilter !== "all") 
-                      ? bookStat.reviews.filter(r => r.studentClass === classFilter)
-                      : bookStat.reviews;
+                    const filteredReviews = bookStat.reviews;
                     
                     return (
                       <div
@@ -679,13 +657,6 @@ export default function Admin() {
                               </div>
                             </div>
                             
-                            <div className="flex flex-wrap gap-1 mb-3">
-                              {Array.from(new Set(filteredReviews.map(r => r.studentClass))).sort().map(cls => (
-                                <span key={cls} className="px-2 py-1 bg-dark-surface rounded text-xs font-mono">
-                                  {cls}
-                                </span>
-                              ))}
-                            </div>
 
                             <Button
                               variant="outline"
@@ -1002,8 +973,6 @@ export default function Admin() {
                         <div>
                           <h4 className="font-medium text-lg">{review.reviewerName}</h4>
                           <div className="flex items-center gap-3 text-sm text-text-secondary">
-                            <span>Klass: <span className="font-mono bg-dark-surface px-2 py-1 rounded">{review.studentClass}</span></span>
-                            <span>•</span>
                             <span>{new Date(review.createdAt || 0).toLocaleDateString('sv-SE')}</span>
                           </div>
                         </div>
@@ -1071,7 +1040,6 @@ function EditReviewForm({
     reviewText: review.reviewText || '',
     rating: review.rating,
     reviewerName: review.reviewerName || '',
-    studentClass: review.studentClass || '',
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -1108,17 +1076,6 @@ function EditReviewForm({
           value={formData.reviewerName}
           onChange={(e) => setFormData(prev => ({ ...prev, reviewerName: e.target.value }))}
           className="bg-dark-elevated border-gray-600"
-          required
-        />
-      </div>
-      <div>
-        <Label htmlFor="studentClass">Klass</Label>
-        <Input
-          id="studentClass"
-          value={formData.studentClass}
-          onChange={(e) => setFormData(prev => ({ ...prev, studentClass: e.target.value }))}
-          className="bg-dark-elevated border-gray-600"
-          placeholder="t.ex. 9A, 10B, Bygg1"
           required
         />
       </div>
