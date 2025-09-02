@@ -36,7 +36,7 @@ export default function Admin() {
     },
   });
   
-  const [classFilter, setClassFilter] = useState<string>("");
+  const [classFilter, setClassFilter] = useState<string>("all");
   const [selectedBookStat, setSelectedBookStat] = useState<BookStat | null>(null);
   const [editingReview, setEditingReview] = useState<BookReview | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
@@ -622,7 +622,7 @@ export default function Admin() {
                       <SelectValue placeholder="Filtrera efter klass" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Alla klasser</SelectItem>
+                      <SelectItem value="all">Alla klasser</SelectItem>
                       {uniqueClasses.map((cls) => (
                         <SelectItem key={cls} value={cls}>{cls}</SelectItem>
                       ))}
@@ -633,9 +633,9 @@ export default function Admin() {
 
               <div className="grid gap-4">
                 {bookStats
-                  .filter(stat => !classFilter || stat.reviews.some(r => r.studentClass === classFilter))
+                  .filter(stat => classFilter === "all" || !classFilter || stat.reviews.some(r => r.studentClass === classFilter))
                   .map((bookStat, index) => {
-                    const filteredReviews = classFilter 
+                    const filteredReviews = (classFilter && classFilter !== "all") 
                       ? bookStat.reviews.filter(r => r.studentClass === classFilter)
                       : bookStat.reviews;
                     
