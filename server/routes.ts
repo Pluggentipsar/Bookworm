@@ -49,20 +49,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Search reviews
   app.get("/api/reviews/search", async (req, res) => {
     try {
-      const { q, studentClass } = req.query;
+      const { q } = req.query;
       if (!q || typeof q !== 'string') {
         return res.status(400).json({ error: "Query parameter 'q' is required" });
       }
       
       const results = await storage.searchBookReviews(q);
-      let approvedResults = results.filter(review => review.isApproved);
-      
-      // Filter by student class if provided
-      if (studentClass && typeof studentClass === 'string') {
-        approvedResults = approvedResults.filter(review => 
-          review.studentClass.toLowerCase().includes(studentClass.toLowerCase())
-        );
-      }
+      const approvedResults = results.filter(review => review.isApproved);
       
       res.json(approvedResults);
     } catch (error) {
@@ -104,22 +97,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get all reviews filtered by class
+  // Get all approved reviews
   app.get("/api/reviews/by-class", async (req, res) => {
     try {
-      const { studentClass } = req.query;
       const reviews = await storage.getApprovedBookReviews();
-      
-      if (studentClass && typeof studentClass === 'string') {
-        const filtered = reviews.filter(review => 
-          review.studentClass.toLowerCase().includes(studentClass.toLowerCase())
-        );
-        res.json(filtered);
-      } else {
-        res.json(reviews);
-      }
+      res.json(reviews);
     } catch (error) {
-      console.error("Error fetching reviews by class:", error);
+      console.error("Error fetching reviews:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });
