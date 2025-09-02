@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, X, Eye, Printer, Download, Edit, Trash2, BarChart3, Filter } from "lucide-react";
-import { type BookReview } from "@shared/schema";
+import { Check, X, Eye, Printer, Download, Edit, Trash2, BarChart3, Filter, Link2, Plus } from "lucide-react";
+import { type BookReview, type BookMapping } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -39,6 +39,8 @@ export default function Admin() {
   const [selectedBookStat, setSelectedBookStat] = useState<BookStat | null>(null);
   const [editingReview, setEditingReview] = useState<BookReview | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
+  const [editingMapping, setEditingMapping] = useState<BookMapping | null>(null);
+  const [showMappingDialog, setShowMappingDialog] = useState(false);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -55,6 +57,9 @@ export default function Admin() {
     queryKey: ["/api/reviews/stats"],
   });
 
+  const { data: bookMappings = [] } = useQuery<BookMapping[]>({
+    queryKey: ["/api/book-mappings"],
+  });
 
   const updateReviewMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<BookReview> }) => {
@@ -75,6 +80,42 @@ export default function Admin() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/reviews"] });
       queryClient.invalidateQueries({ queryKey: ["/api/reviews/pending"] });
+    },
+  });
+
+  const createMappingMutation = useMutation({
+    mutationFn: async (mapping: Omit<BookMapping, "id">) => {
+      const response = await apiRequest("POST", "/api/book-mappings", mapping);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/book-mappings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/books/featured"] });
+      setShowMappingDialog(false);
+      setEditingMapping(null);
+    },
+  });
+
+  const updateMappingMutation = useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: Partial<BookMapping> }) => {
+      const response = await apiRequest("PUT", `/api/book-mappings/${id}`, updates);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/book-mappings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/books/featured"] });
+      setShowMappingDialog(false);
+      setEditingMapping(null);
+    },
+  });
+
+  const deleteMappingMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/book-mappings/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/book-mappings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/books/featured"] });
     },
   });
 
@@ -481,10 +522,15 @@ export default function Admin() {
         </div>
 
         <Tabs defaultValue="reviews" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 bg-dark-surface text-xs md:text-sm" data-testid="admin-tabs">
+          <TabsList className="grid w-full grid-cols-5 bg-dark-surface text-xs md:text-sm" data-testid="admin-tabs">
             <TabsTrigger value="reviews" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark text-xs md:text-sm p-2 md:p-3">
               <span className="hidden sm:inline">Hantera Recensioner</span>
               <span className="sm:hidden">Recensioner</span>
+            </TabsTrigger>
+            <TabsTrigger value="mappings" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark text-xs md:text-sm p-2 md:p-3">
+              <Link2 className="mr-1 h-3 w-3 md:h-4 md:w-4" />
+              <span className="hidden sm:inline">Bokmappningar</span>
+              <span className="sm:hidden">Mappingar</span>
             </TabsTrigger>
             <TabsTrigger value="stats" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark text-xs md:text-sm p-2 md:p-3">
               <BarChart3 className="mr-1 h-3 w-3 md:h-4 md:w-4" />
@@ -673,6 +719,106 @@ export default function Admin() {
                     );
                   })}
               </div>
+            </div>
+          </TabsContent>
+
+          {/* Book Mappings Tab */}
+          <TabsContent value="mappings" className="mt-4 md:mt-8">
+            <div className="bg-dark-surface rounded-xl p-4 md:p-6" data-testid="mappings-tab">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 md:mb-6 gap-3">
+                <div>
+                  <h3 className="text-xl font-semibold mb-2">Bokmappningar</h3>
+                  <p className="text-text-secondary text-sm">Slå samman olika versioner av samma bok (t.ex. engelska och svenska titlar)</p>
+                </div>
+                
+                <Button
+                  onClick={() => {
+                    setEditingMapping(null);
+                    setShowMappingDialog(true);
+                  }}
+                  className="bg-accent-gold hover:bg-accent-gold/90 text-dark font-medium"
+                  data-testid="create-mapping-btn"
+                >
+                  <Plus className="mr-2 h-4 w-4" />
+                  Ny Mappning
+                </Button>
+              </div>
+
+              {bookMappings.length === 0 ? (
+                <div className="text-center py-8 text-text-secondary" data-testid="no-mappings">
+                  <Link2 className="mx-auto h-12 w-12 mb-4 opacity-50" />
+                  <h4 className="text-lg mb-2">Inga bokmappningar ännu</h4>
+                  <p className="text-sm mb-4">Skapa mappningar för att slå samman olika versioner av samma bok</p>
+                  <Button
+                    onClick={() => {
+                      setEditingMapping(null);
+                      setShowMappingDialog(true);
+                    }}
+                    variant="outline"
+                  >
+                    Skapa första mappningen
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {bookMappings.map((mapping) => (
+                    <div
+                      key={mapping.id}
+                      className="bg-dark rounded-lg p-4 border border-dark-elevated"
+                      data-testid={`mapping-${mapping.id}`}
+                    >
+                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <h4 className="font-semibold text-lg">{mapping.canonicalTitle}</h4>
+                            <span className="text-sm text-text-secondary">av {mapping.canonicalAuthor}</span>
+                          </div>
+                          <div className="text-sm text-text-secondary">
+                            <p>Alternativa titlar: {mapping.alternativeTitles.join(", ") || "Inga"}</p>
+                            <p>Alternativa författare: {mapping.alternativeAuthors.join(", ") || "Inga"}</p>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setEditingMapping(mapping);
+                              setShowMappingDialog(true);
+                            }}
+                            data-testid={`edit-mapping-${mapping.id}`}
+                          >
+                            <Edit className="h-4 w-4 mr-1" />
+                            Redigera
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              if (confirm("Är du säker på att du vill ta bort denna mappning?")) {
+                                deleteMappingMutation.mutate(mapping.id, {
+                                  onSuccess: () => {
+                                    toast({
+                                      title: "Mappning borttagen",
+                                      description: "Bokmappningen har tagits bort.",
+                                    });
+                                  },
+                                });
+                              }
+                            }}
+                            className="text-red-400 hover:text-red-300"
+                            data-testid={`delete-mapping-${mapping.id}`}
+                          >
+                            <Trash2 className="h-4 w-4 mr-1" />
+                            Ta bort
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </TabsContent>
 
@@ -1020,7 +1166,235 @@ export default function Admin() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Book Mapping Dialog */}
+      <Dialog open={showMappingDialog} onOpenChange={setShowMappingDialog}>
+        <DialogContent className="bg-dark-surface border-dark-elevated text-text-primary max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingMapping ? "Redigera Bokmappning" : "Skapa Bokmappning"}
+            </DialogTitle>
+          </DialogHeader>
+          <BookMappingForm
+            mapping={editingMapping}
+            onSave={(mappingData) => {
+              if (editingMapping) {
+                updateMappingMutation.mutate(
+                  { id: editingMapping.id, updates: mappingData },
+                  {
+                    onSuccess: () => {
+                      toast({
+                        title: "Mappning uppdaterad",
+                        description: "Bokmappningen har uppdaterats.",
+                      });
+                    },
+                  }
+                );
+              } else {
+                createMappingMutation.mutate(mappingData, {
+                  onSuccess: () => {
+                    toast({
+                      title: "Mappning skapad",
+                      description: "Den nya bokmappningen har skapats.",
+                    });
+                  },
+                });
+              }
+            }}
+            onCancel={() => {
+              setShowMappingDialog(false);
+              setEditingMapping(null);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
     </section>
+  );
+}
+
+// Book Mapping Form Component
+function BookMappingForm({
+  mapping,
+  onSave,
+  onCancel
+}: {
+  mapping: BookMapping | null;
+  onSave: (data: Omit<BookMapping, "id">) => void;
+  onCancel: () => void;
+}) {
+  const [formData, setFormData] = useState({
+    canonicalTitle: mapping?.canonicalTitle || '',
+    canonicalAuthor: mapping?.canonicalAuthor || '',
+    alternativeTitles: mapping?.alternativeTitles || [],
+    alternativeAuthors: mapping?.alternativeAuthors || [],
+  });
+
+  const [newAlternativeTitle, setNewAlternativeTitle] = useState('');
+  const [newAlternativeAuthor, setNewAlternativeAuthor] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.canonicalTitle.trim() || !formData.canonicalAuthor.trim()) {
+      return;
+    }
+    onSave(formData);
+  };
+
+  const addAlternativeTitle = () => {
+    if (newAlternativeTitle.trim() && !formData.alternativeTitles.includes(newAlternativeTitle.trim())) {
+      setFormData(prev => ({
+        ...prev,
+        alternativeTitles: [...prev.alternativeTitles, newAlternativeTitle.trim()]
+      }));
+      setNewAlternativeTitle('');
+    }
+  };
+
+  const removeAlternativeTitle = (title: string) => {
+    setFormData(prev => ({
+      ...prev,
+      alternativeTitles: prev.alternativeTitles.filter(t => t !== title)
+    }));
+  };
+
+  const addAlternativeAuthor = () => {
+    if (newAlternativeAuthor.trim() && !formData.alternativeAuthors.includes(newAlternativeAuthor.trim())) {
+      setFormData(prev => ({
+        ...prev,
+        alternativeAuthors: [...prev.alternativeAuthors, newAlternativeAuthor.trim()]
+      }));
+      setNewAlternativeAuthor('');
+    }
+  };
+
+  const removeAlternativeAuthor = (author: string) => {
+    setFormData(prev => ({
+      ...prev,
+      alternativeAuthors: prev.alternativeAuthors.filter(a => a !== author)
+    }));
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="space-y-4">
+        <div>
+          <Label htmlFor="canonicalTitle">Kanonisk titel *</Label>
+          <Input
+            id="canonicalTitle"
+            value={formData.canonicalTitle}
+            onChange={(e) => setFormData(prev => ({ ...prev, canonicalTitle: e.target.value }))}
+            className="bg-dark-elevated border-gray-600"
+            placeholder="Huvudtitel som ska användas"
+            required
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="canonicalAuthor">Kanonisk författare *</Label>
+          <Input
+            id="canonicalAuthor"
+            value={formData.canonicalAuthor}
+            onChange={(e) => setFormData(prev => ({ ...prev, canonicalAuthor: e.target.value }))}
+            className="bg-dark-elevated border-gray-600"
+            placeholder="Författarnamn som ska användas"
+            required
+          />
+        </div>
+
+        <div>
+          <Label>Alternativa titlar</Label>
+          <div className="space-y-2">
+            <div className="flex gap-2">
+              <Input
+                value={newAlternativeTitle}
+                onChange={(e) => setNewAlternativeTitle(e.target.value)}
+                className="bg-dark-elevated border-gray-600"
+                placeholder="Lägg till alternativ titel..."
+                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addAlternativeTitle())}
+              />
+              <Button
+                type="button"
+                onClick={addAlternativeTitle}
+                variant="outline"
+                size="sm"
+                disabled={!newAlternativeTitle.trim()}
+              >
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+            {formData.alternativeTitles.length > 0 && (
+              <div className="space-y-1">
+                {formData.alternativeTitles.map((title) => (
+                  <div key={title} className="flex items-center justify-between bg-dark-elevated px-3 py-2 rounded">
+                    <span className="text-sm">{title}</span>
+                    <Button
+                      type="button"
+                      onClick={() => removeAlternativeTitle(title)}
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0 hover:bg-red-600/20"
+                    >
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <Label>Alternativa författare</Label>
+          <div className="space-y-2">
+            <div className="flex gap-2">
+              <Input
+                value={newAlternativeAuthor}
+                onChange={(e) => setNewAlternativeAuthor(e.target.value)}
+                className="bg-dark-elevated border-gray-600"
+                placeholder="Lägg till alternativ författare..."
+                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addAlternativeAuthor())}
+              />
+              <Button
+                type="button"
+                onClick={addAlternativeAuthor}
+                variant="outline"
+                size="sm"
+                disabled={!newAlternativeAuthor.trim()}
+              >
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+            {formData.alternativeAuthors.length > 0 && (
+              <div className="space-y-1">
+                {formData.alternativeAuthors.map((author) => (
+                  <div key={author} className="flex items-center justify-between bg-dark-elevated px-3 py-2 rounded">
+                    <span className="text-sm">{author}</span>
+                    <Button
+                      type="button"
+                      onClick={() => removeAlternativeAuthor(author)}
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0 hover:bg-red-600/20"
+                    >
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Avbryt
+        </Button>
+        <Button type="submit" className="bg-accent-gold text-dark hover:bg-accent-gold/90">
+          {mapping ? "Uppdatera Mappning" : "Skapa Mappning"}
+        </Button>
+      </DialogFooter>
+    </form>
   );
 }
 

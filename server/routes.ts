@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBookReviewSchema, updateBookReviewSchema } from "@shared/schema";
+import { insertBookReviewSchema, updateBookReviewSchema, insertBookMappingSchema, updateBookMappingSchema } from "@shared/schema";
 import { ObjectStorageService } from "./objectStorage";
 import { setupAuth } from "./auth";
 
@@ -24,13 +24,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get featured reviews for carousel
+  // Get featured reviews for carousel (legacy - individual reviews)
   app.get("/api/reviews/featured", async (req, res) => {
     try {
       const featuredReviews = await storage.getFeaturedBookReviews();
       res.json(featuredReviews);
     } catch (error) {
       console.error("Error fetching featured reviews:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Get grouped featured books for carousel (multiple reviews per book)
+  app.get("/api/books/featured", async (req, res) => {
+    try {
+      const groupedBooks = await storage.getGroupedFeaturedBooks();
+      res.json(groupedBooks);
+    } catch (error) {
+      console.error("Error fetching grouped featured books:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });
@@ -159,6 +170,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } catch (error) {
       console.error("Error deleting review:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Book Mapping API Routes (admin only)
+  
+  // Get all book mappings
+  app.get("/api/book-mappings", async (req, res) => {
+    try {
+      const mappings = await storage.getAllBookMappings();
+      res.json(mappings);
+    } catch (error) {
+      console.error("Error fetching book mappings:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Create new book mapping
+  app.post("/api/book-mappings", async (req, res) => {
+    try {
+      const validatedData = insertBookMappingSchema.parse(req.body);
+      const newMapping = await storage.createBookMapping(validatedData);
+      res.status(201).json(newMapping);
+    } catch (error) {
+      console.error("Error creating book mapping:", error);
+      if (error instanceof Error && error.name === 'ZodError') {
+        res.status(400).json({ error: "Invalid mapping data", details: error.message });
+      } else {
+        res.status(500).json({ error: "Internal server error" });
+      }
+    }
+  });
+
+  // Update book mapping
+  app.put("/api/book-mappings/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = updateBookMappingSchema.parse(req.body);
+      
+      const updatedMapping = await storage.updateBookMapping(id, validatedData);
+      if (!updatedMapping) {
+        return res.status(404).json({ error: "Book mapping not found" });
+      }
+      
+      res.json(updatedMapping);
+    } catch (error) {
+      console.error("Error updating book mapping:", error);
+      if (error instanceof Error && error.name === 'ZodError') {
+        res.status(400).json({ error: "Invalid mapping data", details: error.message });
+      } else {
+        res.status(500).json({ error: "Internal server error" });
+      }
+    }
+  });
+
+  // Delete book mapping
+  app.delete("/api/book-mappings/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteBookMapping(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ error: "Book mapping not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting book mapping:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });

@@ -4,10 +4,20 @@ import BookCarousel from "@/components/BookCarousel";
 import bakgrundImage from "@assets/bakgrund_svart_1755521874218.png";
 import { useState, useRef } from "react";
 
+interface GroupedBookReview {
+  canonicalTitle: string;
+  canonicalAuthor: string;
+  reviews: BookReview[];
+  averageRating: number;
+  totalReviews: number;
+  coverImagePath: string | null;
+  isFeatured: boolean;
+}
+
 export default function Home() {
   const [carouselRef, setCarouselRef] = useState<any>(null);
-  const { data: featuredBooks = [], isLoading } = useQuery<BookReview[]>({
-    queryKey: ["/api/reviews/featured"],
+  const { data: featuredBooks = [], isLoading } = useQuery<GroupedBookReview[]>({
+    queryKey: ["/api/books/featured"],
   });
 
   return (

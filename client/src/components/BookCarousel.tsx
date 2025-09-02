@@ -4,8 +4,18 @@ import { cn } from "@/lib/utils";
 import { type BookReview } from "@shared/schema";
 import StarRating from "./StarRating";
 
+interface GroupedBookReview {
+  canonicalTitle: string;
+  canonicalAuthor: string;
+  reviews: BookReview[];
+  averageRating: number;
+  totalReviews: number;
+  coverImagePath: string | null;
+  isFeatured: boolean;
+}
+
 interface BookCarouselProps {
-  books: BookReview[];
+  books: GroupedBookReview[];
 }
 
 interface BookCarouselRef {
@@ -182,7 +192,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
               animation: isTransitioning ? (previousIndex < currentIndex ? 'slideInRight 900ms cubic-bezier(0.2,0.7,0.2,1) both' : 'slideInLeft 900ms cubic-bezier(0.2,0.7,0.2,1) both') : undefined
             }}
             data-testid="carousel-info"
-            key={currentBook.id}
+            key={`${currentBook.canonicalTitle}-${currentBook.canonicalAuthor}`}
           >
             
             {/* Book Cover */}
@@ -210,7 +220,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
                 {currentBook.coverImagePath ? (
                   <img
                     src={currentBook.coverImagePath}
-                    alt={`Omslag för ${currentBook.title}`}
+                    alt={`Omslag för ${currentBook.canonicalTitle}`}
                     className="w-full h-full object-cover transform-gpu"
                     style={{
                       animation: 'kenBurns 14s ease-in-out alternate infinite'
@@ -220,8 +230,8 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
                   <div className="w-full h-full bg-gradient-to-br from-dark-surface to-dark-elevated flex items-center justify-center">
                     <div className="text-center">
                       <div className="text-4xl md:text-6xl mb-2 md:mb-4 opacity-50">📚</div>
-                      <h4 className="font-bold text-sm md:text-lg mb-1 md:mb-2 px-2">{currentBook.title}</h4>
-                      <p className="text-text-secondary text-xs md:text-sm px-2">{currentBook.author}</p>
+                      <h4 className="font-bold text-sm md:text-lg mb-1 md:mb-2 px-2">{currentBook.canonicalTitle}</h4>
+                      <p className="text-text-secondary text-xs md:text-sm px-2">{currentBook.canonicalAuthor}</p>
                     </div>
                   </div>
                 )}
@@ -247,39 +257,63 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
 
               {/* Title */}
               <h2 className="text-base md:text-3xl lg:text-4xl xl:text-5xl font-black leading-tight text-white mb-0">
-                {currentBook.title}
+                {currentBook.canonicalTitle}
               </h2>
 
               {/* Author */}
-              <p className="text-sm md:text-lg lg:text-xl text-[#a7a7b0] -mt-1">av {currentBook.author}</p>
+              <p className="text-sm md:text-lg lg:text-xl text-[#a7a7b0] -mt-1">av {currentBook.canonicalAuthor}</p>
 
-              {/* Rating */}
+              {/* Rating & Review Count */}
               <div className="flex items-center gap-1 md:gap-3 justify-center md:justify-start">
                 <StarRating 
-                  rating={currentBook.rating} 
+                  rating={currentBook.averageRating} 
                   readonly 
                   size="sm"
                   className="scale-90 md:scale-110"
                 />
                 <span className="text-sm md:text-lg font-bold text-[#ffd166]">
-                  {currentBook.rating}/5
+                  {currentBook.averageRating}/5
                 </span>
+                {currentBook.totalReviews > 1 && (
+                  <span className="text-xs md:text-sm text-[#a7a7b0]">
+                    ({currentBook.totalReviews} recensioner)
+                  </span>
+                )}
               </div>
 
-              {/* Review - Show more text on mobile */}
-              {currentBook.reviewText && (
-                <blockquote 
-                  className="text-sm md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium px-2 md:px-0 mb-3 md:mb-0"
-                  style={{
-                    display: '-webkit-box',
-                    WebkitLineClamp: 4,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden'
-                  }}
-                  data-testid="book-review"
-                >
-                  "{currentBook.reviewText}"
-                </blockquote>
+              {/* Reviews - Show latest or combine multiple */}
+              {currentBook.reviews.length > 0 && (
+                <div className="space-y-1 md:space-y-2">
+                  {currentBook.reviews.slice(0, currentBook.totalReviews === 1 ? 1 : 2).map((review, index) => (
+                    <blockquote 
+                      key={review.id}
+                      className={cn(
+                        "text-sm md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium px-2 md:px-0",
+                        currentBook.totalReviews > 1 && "text-xs md:text-base lg:text-lg"
+                      )}
+                      style={{
+                        display: '-webkit-box',
+                        WebkitLineClamp: currentBook.totalReviews === 1 ? 4 : 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden'
+                      }}
+                      data-testid={`book-review-${index}`}
+                    >
+                      {currentBook.totalReviews > 1 && (
+                        <span className="inline-flex items-center gap-1 mr-2">
+                          <StarRating rating={review.rating} readonly size="sm" />
+                          <span className="text-[#ffd166] text-xs font-bold">{review.rating}/5</span>
+                        </span>
+                      )}
+                      "{review.reviewText}"
+                    </blockquote>
+                  ))}
+                  {currentBook.totalReviews > 2 && (
+                    <p className="text-xs md:text-sm text-[#a7a7b0] px-2 md:px-0 italic">
+                      ...och {currentBook.totalReviews - 2} fler recensioner
+                    </p>
+                  )}
+                </div>
               )}
 
 

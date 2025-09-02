@@ -48,3 +48,27 @@ export const insertUserSchema = createInsertSchema(users).omit({
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+// Book mappings for grouping different versions of the same book
+export const bookMappings = pgTable("book_mappings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  canonicalTitle: text("canonical_title").notNull(), // The "main" title to display
+  canonicalAuthor: text("canonical_author").notNull(), // The "main" author to display
+  mappedTitle: text("mapped_title").notNull(), // A title that maps to the canonical one
+  mappedAuthor: text("mapped_author").notNull(), // An author that maps to the canonical one
+  createdAt: timestamp("created_at").default(sql`now()`).notNull(),
+});
+
+export const insertBookMappingSchema = createInsertSchema(bookMappings).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const updateBookMappingSchema = createInsertSchema(bookMappings).omit({
+  id: true,
+  createdAt: true,
+}).partial();
+
+export type InsertBookMapping = z.infer<typeof insertBookMappingSchema>;
+export type UpdateBookMapping = z.infer<typeof updateBookMappingSchema>;
+export type BookMapping = typeof bookMappings.$inferSelect;

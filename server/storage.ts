@@ -1,7 +1,18 @@
-import { type BookReview, type InsertBookReview, type UpdateBookReview, type User, type InsertUser, bookReviews, users } from "@shared/schema";
+import { type BookReview, type InsertBookReview, type UpdateBookReview, type User, type InsertUser, type BookMapping, type InsertBookMapping, type UpdateBookMapping, bookReviews, users, bookMappings } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
 import { eq, desc, and, ilike, or } from "drizzle-orm";
+
+// Type for grouped book reviews
+export interface GroupedBookReview {
+  canonicalTitle: string;
+  canonicalAuthor: string;
+  reviews: BookReview[];
+  averageRating: number;
+  totalReviews: number;
+  coverImagePath: string | null;
+  isFeatured: boolean;
+}
 
 export interface IStorage {
   // Book Review operations
@@ -10,11 +21,18 @@ export interface IStorage {
   getApprovedBookReviews(): Promise<BookReview[]>;
   getPendingBookReviews(): Promise<BookReview[]>;
   getFeaturedBookReviews(): Promise<BookReview[]>;
+  getGroupedFeaturedBooks(): Promise<GroupedBookReview[]>;
   createBookReview(review: InsertBookReview): Promise<BookReview>;
   updateBookReview(id: string, updates: UpdateBookReview): Promise<BookReview | undefined>;
   deleteBookReview(id: string): Promise<boolean>;
   searchBookReviews(query: string): Promise<BookReview[]>;
   sortBookReviews(reviews: BookReview[], sortBy: string): BookReview[];
+  
+  // Book Mapping operations
+  getAllBookMappings(): Promise<BookMapping[]>;
+  createBookMapping(mapping: InsertBookMapping): Promise<BookMapping>;
+  updateBookMapping(id: string, updates: UpdateBookMapping): Promise<BookMapping | undefined>;
+  deleteBookMapping(id: string): Promise<boolean>;
   
   // User operations
   getUser(id: string): Promise<User | undefined>;
@@ -25,10 +43,12 @@ export interface IStorage {
 export class MemStorage implements IStorage {
   private bookReviews: Map<string, BookReview>;
   private users: Map<string, User>;
+  private bookMappings: Map<string, BookMapping>;
 
   constructor() {
     this.bookReviews = new Map();
     this.users = new Map();
+    this.bookMappings = new Map();
     this.seedData();
     this.seedUsers();
   }
@@ -207,6 +227,101 @@ export class MemStorage implements IStorage {
         return sorted.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     }
   }
+
+  async getGroupedFeaturedBooks(): Promise<GroupedBookReview[]> {
+    const featuredReviews = await this.getFeaturedBookReviews();
+    return this.groupReviewsByBook(featuredReviews);
+  }
+
+  private groupReviewsByBook(reviews: BookReview[]): GroupedBookReview[] {
+    const groupMap = new Map<string, GroupedBookReview>();
+    
+    for (const review of reviews) {
+      // Find canonical title/author for this review
+      const canonical = this.getCanonicalBook(review.title, review.author);
+      const key = `${canonical.canonicalTitle}|${canonical.canonicalAuthor}`;
+      
+      if (!groupMap.has(key)) {
+        groupMap.set(key, {
+          canonicalTitle: canonical.canonicalTitle,
+          canonicalAuthor: canonical.canonicalAuthor,
+          reviews: [],
+          averageRating: 0,
+          totalReviews: 0,
+          coverImagePath: null,
+          isFeatured: false,
+        });
+      }
+      
+      const group = groupMap.get(key)!;
+      group.reviews.push(review);
+      group.totalReviews++;
+      group.isFeatured = group.isFeatured || review.isFeatured;
+      
+      // Use the first cover image found
+      if (!group.coverImagePath && review.coverImagePath) {
+        group.coverImagePath = review.coverImagePath;
+      }
+    }
+    
+    // Calculate average ratings
+    for (const group of Array.from(groupMap.values())) {
+      const totalRating = group.reviews.reduce((sum: number, r: BookReview) => sum + r.rating, 0);
+      group.averageRating = Math.round((totalRating / group.reviews.length) * 10) / 10;
+    }
+    
+    return Array.from(groupMap.values())
+      .sort((a, b) => b.reviews[0].createdAt.getTime() - a.reviews[0].createdAt.getTime());
+  }
+
+  private getCanonicalBook(title: string, author: string): { canonicalTitle: string; canonicalAuthor: string } {
+    // Check if this title/author has a mapping
+    for (const mapping of Array.from(this.bookMappings.values())) {
+      if (mapping.mappedTitle.toLowerCase() === title.toLowerCase() && 
+          mapping.mappedAuthor.toLowerCase() === author.toLowerCase()) {
+        return {
+          canonicalTitle: mapping.canonicalTitle,
+          canonicalAuthor: mapping.canonicalAuthor
+        };
+      }
+    }
+    
+    // If no mapping found, use the original title/author
+    return { canonicalTitle: title, canonicalAuthor: author };
+  }
+
+  // Book mapping methods
+  async getAllBookMappings(): Promise<BookMapping[]> {
+    return Array.from(this.bookMappings.values())
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async createBookMapping(mapping: InsertBookMapping): Promise<BookMapping> {
+    const id = randomUUID();
+    const newMapping: BookMapping = {
+      ...mapping,
+      id,
+      createdAt: new Date(),
+    };
+    this.bookMappings.set(id, newMapping);
+    return newMapping;
+  }
+
+  async updateBookMapping(id: string, updates: UpdateBookMapping): Promise<BookMapping | undefined> {
+    const existing = this.bookMappings.get(id);
+    if (!existing) return undefined;
+
+    const updated: BookMapping = {
+      ...existing,
+      ...updates,
+    };
+    this.bookMappings.set(id, updated);
+    return updated;
+  }
+
+  async deleteBookMapping(id: string): Promise<boolean> {
+    return this.bookMappings.delete(id);
+  }
 }
 
 // Database storage implementation
@@ -379,6 +494,94 @@ export class DatabaseStorage implements IStorage {
   async createUser(user: InsertUser): Promise<User> {
     const [newUser] = await db.insert(users).values(user).returning();
     return newUser;
+  }
+
+  async getGroupedFeaturedBooks(): Promise<GroupedBookReview[]> {
+    const featuredReviews = await this.getFeaturedBookReviews();
+    return this.groupReviewsByBook(featuredReviews);
+  }
+
+  private async groupReviewsByBook(reviews: BookReview[]): Promise<GroupedBookReview[]> {
+    const groupMap = new Map<string, GroupedBookReview>();
+    
+    for (const review of reviews) {
+      // Find canonical title/author for this review
+      const canonical = await this.getCanonicalBook(review.title, review.author);
+      const key = `${canonical.canonicalTitle}|${canonical.canonicalAuthor}`;
+      
+      if (!groupMap.has(key)) {
+        groupMap.set(key, {
+          canonicalTitle: canonical.canonicalTitle,
+          canonicalAuthor: canonical.canonicalAuthor,
+          reviews: [],
+          averageRating: 0,
+          totalReviews: 0,
+          coverImagePath: null,
+          isFeatured: false,
+        });
+      }
+      
+      const group = groupMap.get(key)!;
+      group.reviews.push(review);
+      group.totalReviews++;
+      group.isFeatured = group.isFeatured || review.isFeatured;
+      
+      // Use the first cover image found
+      if (!group.coverImagePath && review.coverImagePath) {
+        group.coverImagePath = review.coverImagePath;
+      }
+    }
+    
+    // Calculate average ratings
+    for (const group of Array.from(groupMap.values())) {
+      const totalRating = group.reviews.reduce((sum: number, r: BookReview) => sum + r.rating, 0);
+      group.averageRating = Math.round((totalRating / group.reviews.length) * 10) / 10;
+    }
+    
+    return Array.from(groupMap.values())
+      .sort((a, b) => b.reviews[0].createdAt.getTime() - a.reviews[0].createdAt.getTime());
+  }
+
+  private async getCanonicalBook(title: string, author: string): Promise<{ canonicalTitle: string; canonicalAuthor: string }> {
+    // Check if this title/author has a mapping
+    const [mapping] = await db.select().from(bookMappings)
+      .where(and(
+        eq(bookMappings.mappedTitle, title),
+        eq(bookMappings.mappedAuthor, author)
+      ));
+    
+    if (mapping) {
+      return {
+        canonicalTitle: mapping.canonicalTitle,
+        canonicalAuthor: mapping.canonicalAuthor
+      };
+    }
+    
+    // If no mapping found, use the original title/author
+    return { canonicalTitle: title, canonicalAuthor: author };
+  }
+
+  // Book mapping methods
+  async getAllBookMappings(): Promise<BookMapping[]> {
+    return await db.select().from(bookMappings).orderBy(desc(bookMappings.createdAt));
+  }
+
+  async createBookMapping(mapping: InsertBookMapping): Promise<BookMapping> {
+    const [newMapping] = await db.insert(bookMappings).values(mapping).returning();
+    return newMapping;
+  }
+
+  async updateBookMapping(id: string, updates: UpdateBookMapping): Promise<BookMapping | undefined> {
+    const [updated] = await db.update(bookMappings)
+      .set(updates)
+      .where(eq(bookMappings.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteBookMapping(id: string): Promise<boolean> {
+    const result = await db.delete(bookMappings).where(eq(bookMappings.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
   }
 }
 
