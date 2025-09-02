@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -97,6 +97,13 @@ export default function Admin() {
       setShowMappingDialog(false);
       setEditingMapping(null);
     },
+    onError: (error: Error) => {
+      toast({
+        title: "Fel vid skapande av mappning",
+        description: error.message || "Något gick fel när mappningen skulle skapas.",
+        variant: "destructive",
+      });
+    },
   });
 
   const updateMappingMutation = useMutation({
@@ -110,6 +117,13 @@ export default function Admin() {
       setShowMappingDialog(false);
       setEditingMapping(null);
     },
+    onError: (error: Error) => {
+      toast({
+        title: "Fel vid uppdatering av mappning",
+        description: error.message || "Något gick fel när mappningen skulle uppdateras.",
+        variant: "destructive",
+      });
+    },
   });
 
   const deleteMappingMutation = useMutation({
@@ -119,6 +133,13 @@ export default function Admin() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/book-mappings"] });
       queryClient.invalidateQueries({ queryKey: ["/api/books/featured"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Fel vid borttagning av mappning",
+        description: error.message || "Kunde inte ta bort mappningen.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -1161,6 +1182,9 @@ export default function Admin() {
         <DialogContent className="bg-dark-surface border-gray-600">
           <DialogHeader>
             <DialogTitle>Redigera Recension</DialogTitle>
+            <DialogDescription>
+              Uppdatera recensionens information
+            </DialogDescription>
           </DialogHeader>
           {editingReview && (
             <EditReviewForm 
@@ -1190,6 +1214,9 @@ export default function Admin() {
         <DialogContent className="bg-dark-surface border-gray-600">
           <DialogHeader>
             <DialogTitle>Bekräfta borttagning</DialogTitle>
+            <DialogDescription>
+              Denna åtgärd kan inte ångras
+            </DialogDescription>
           </DialogHeader>
           <p className="text-text-secondary">
             Är du säker på att du vill ta bort denna recension? Denna åtgärd kan inte ångras.
@@ -1282,6 +1309,9 @@ export default function Admin() {
             <DialogTitle>
               {editingMapping ? "Redigera Bokmappning" : "Skapa Bokmappning"}
             </DialogTitle>
+            <DialogDescription>
+              Konfigurera hur böcker med liknande titlar ska grupperas tillsammans
+            </DialogDescription>
           </DialogHeader>
           <BookMappingForm
             mapping={editingMapping}
@@ -1322,6 +1352,9 @@ export default function Admin() {
         <DialogContent className="bg-dark-surface border-dark-elevated text-text-primary max-w-3xl">
           <DialogHeader>
             <DialogTitle>Mappa Böcker</DialogTitle>
+            <DialogDescription>
+              Välj vilken version som ska vara huvudversionen för dessa böcker
+            </DialogDescription>
           </DialogHeader>
           {draggedBook && dropTargetBook && (
             <div className="space-y-6">
@@ -1365,6 +1398,13 @@ export default function Admin() {
                           setShowMappingConfirmDialog(false);
                           setDraggedBook(null);
                           setDropTargetBook(null);
+                        },
+                        onError: (error: Error) => {
+                          toast({
+                            title: "Fel vid mappning",
+                            description: error.message || "Kunde inte skapa mappningen.",
+                            variant: "destructive",
+                          });
                         },
                       });
                     }}
@@ -1410,6 +1450,13 @@ export default function Admin() {
                           setShowMappingConfirmDialog(false);
                           setDraggedBook(null);
                           setDropTargetBook(null);
+                        },
+                        onError: (error: Error) => {
+                          toast({
+                            title: "Fel vid mappning",
+                            description: error.message || "Kunde inte skapa mappningen.",
+                            variant: "destructive",
+                          });
                         },
                       });
                     }}
