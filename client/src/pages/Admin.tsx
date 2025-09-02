@@ -41,6 +41,9 @@ export default function Admin() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
   const [editingMapping, setEditingMapping] = useState<BookMapping | null>(null);
   const [showMappingDialog, setShowMappingDialog] = useState(false);
+  const [draggedBook, setDraggedBook] = useState<{title: string, author: string, coverImagePath: string | null} | null>(null);
+  const [dropTargetBook, setDropTargetBook] = useState<{title: string, author: string, coverImagePath: string | null} | null>(null);
+  const [showMappingConfirmDialog, setShowMappingConfirmDialog] = useState(false);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -84,7 +87,7 @@ export default function Admin() {
   });
 
   const createMappingMutation = useMutation({
-    mutationFn: async (mapping: Omit<BookMapping, "id">) => {
+    mutationFn: async (mapping: Omit<BookMapping, "id" | "createdAt">) => {
       const response = await apiRequest("POST", "/api/book-mappings", mapping);
       return response.json();
     },
@@ -97,7 +100,7 @@ export default function Admin() {
   });
 
   const updateMappingMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: string; updates: Partial<BookMapping> }) => {
+    mutationFn: async ({ id, updates }: { id: string; updates: Partial<Omit<BookMapping, "id" | "createdAt">> }) => {
       const response = await apiRequest("PUT", `/api/book-mappings/${id}`, updates);
       return response.json();
     },
@@ -118,6 +121,54 @@ export default function Admin() {
       queryClient.invalidateQueries({ queryKey: ["/api/books/featured"] });
     },
   });
+
+  // Extract unique books from reviews that aren't already mapped
+  const getUnmappedBooks = () => {
+    const bookMap = new Map<string, {title: string, author: string, coverImagePath: string | null, reviewCount: number}>();
+    
+    // Get all book titles/authors that are already mapped
+    const mappedBooks = new Set<string>();
+    bookMappings.forEach(mapping => {
+      mappedBooks.add(`${mapping.canonicalTitle}:::${mapping.canonicalAuthor}`);
+      mappedBooks.add(`${mapping.mappedTitle}:::${mapping.mappedAuthor}`);
+    });
+
+    // Get unique books from reviews that aren't already mapped
+    allReviews.forEach(review => {
+      const key = `${review.title}:::${review.author}`;
+      if (!mappedBooks.has(key)) {
+        if (bookMap.has(key)) {
+          const existing = bookMap.get(key)!;
+          bookMap.set(key, { ...existing, reviewCount: existing.reviewCount + 1 });
+        } else {
+          bookMap.set(key, {
+            title: review.title,
+            author: review.author,
+            coverImagePath: review.coverImagePath,
+            reviewCount: 1
+          });
+        }
+      }
+    });
+
+    return Array.from(bookMap.values());
+  };
+
+  const handleDragStart = (book: {title: string, author: string, coverImagePath: string | null}) => {
+    setDraggedBook(book);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (targetBook: {title: string, author: string, coverImagePath: string | null}) => {
+    if (draggedBook && draggedBook !== targetBook) {
+      setDropTargetBook(targetBook);
+      setShowMappingConfirmDialog(true);
+    }
+    setDraggedBook(null);
+  };
 
   const handleApprove = (id: string) => {
     updateReviewMutation.mutate(
@@ -725,100 +776,157 @@ export default function Admin() {
           {/* Book Mappings Tab */}
           <TabsContent value="mappings" className="mt-4 md:mt-8">
             <div className="bg-dark-surface rounded-xl p-4 md:p-6" data-testid="mappings-tab">
-              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 md:mb-6 gap-3">
-                <div>
-                  <h3 className="text-xl font-semibold mb-2">Bokmappningar</h3>
-                  <p className="text-text-secondary text-sm">Slå samman olika versioner av samma bok (t.ex. engelska och svenska titlar)</p>
+              <div className="mb-6">
+                <h3 className="text-xl font-semibold mb-2">Bokmappningar</h3>
+                <div className="text-text-secondary text-sm mb-4">
+                  <p className="mb-2">🎯 <strong>Så fungerar det:</strong></p>
+                  <p className="mb-1">• Dra en bok och släpp den på en annan bok för att mappa dem som samma bok</p>
+                  <p className="mb-1">• Du kan sedan välja vilken version som ska vara huvudversionen</p>
+                  <p>• Mappade böcker visas som en bok i karusellen med alla recensioner</p>
                 </div>
+              </div>
+
+              {/* Existing mappings */}
+              {bookMappings.length > 0 && (
+                <div className="mb-8">
+                  <h4 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <Link2 className="h-5 w-5" />
+                    Befintliga Mappningar ({bookMappings.length})
+                  </h4>
+                  <div className="space-y-4">
+                    {bookMappings.map((mapping) => (
+                      <div
+                        key={mapping.id}
+                        className="bg-dark rounded-lg p-4 border border-dark-elevated"
+                        data-testid={`mapping-${mapping.id}`}
+                      >
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <h4 className="font-semibold text-lg">{mapping.canonicalTitle}</h4>
+                              <span className="text-sm text-text-secondary">av {mapping.canonicalAuthor}</span>
+                            </div>
+                            <div className="text-sm text-text-secondary">
+                              <p>Mappas till: "{mapping.mappedTitle}" av {mapping.mappedAuthor}</p>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-center gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setEditingMapping(mapping);
+                                setShowMappingDialog(true);
+                              }}
+                              data-testid={`edit-mapping-${mapping.id}`}
+                            >
+                              <Edit className="h-4 w-4 mr-1" />
+                              Redigera
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                if (confirm("Är du säker på att du vill ta bort denna mappning?")) {
+                                  deleteMappingMutation.mutate(mapping.id, {
+                                    onSuccess: () => {
+                                      toast({
+                                        title: "Mappning borttagen",
+                                        description: "Bokmappningen har tagits bort.",
+                                      });
+                                    },
+                                  });
+                                }
+                              }}
+                              className="text-red-400 hover:text-red-300"
+                              data-testid={`delete-mapping-${mapping.id}`}
+                            >
+                              <Trash2 className="h-4 w-4 mr-1" />
+                              Ta bort
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Unmapped books for drag-and-drop */}
+              <div>
+                <h4 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  📚 Omappade Böcker ({getUnmappedBooks().length})
+                  {getUnmappedBooks().length > 1 && (
+                    <span className="text-sm font-normal text-text-secondary">
+                      - Dra en bok på en annan för att mappa dem
+                    </span>
+                  )}
+                </h4>
                 
+                {getUnmappedBooks().length === 0 ? (
+                  <div className="text-center py-8 text-text-secondary">
+                    <Link2 className="mx-auto h-12 w-12 mb-4 opacity-50" />
+                    <h4 className="text-lg mb-2">Alla böcker är mappade! 🎉</h4>
+                    <p className="text-sm">Du kan redigera befintliga mappningar ovan</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                    {getUnmappedBooks().map((book) => (
+                      <div
+                        key={`${book.title}:::${book.author}`}
+                        draggable
+                        onDragStart={() => handleDragStart(book)}
+                        onDragOver={handleDragOver}
+                        onDrop={() => handleDrop(book)}
+                        className={`bg-dark rounded-lg p-3 border border-dark-elevated cursor-move hover:border-accent-gold/50 transition-all duration-200 ${
+                          draggedBook === book ? 'opacity-50 scale-95' : 'hover:scale-105'
+                        }`}
+                        data-testid={`draggable-book-${book.title.replace(/\s+/g, '-')}`}
+                      >
+                        <div className="text-center">
+                          {book.coverImagePath ? (
+                            <img
+                              src={book.coverImagePath}
+                              alt={`Omslag för ${book.title}`}
+                              className="w-full h-32 object-cover rounded mb-3"
+                              draggable={false}
+                            />
+                          ) : (
+                            <div className="w-full h-32 bg-dark-elevated rounded mb-3 flex items-center justify-center text-2xl">
+                              📚
+                            </div>
+                          )}
+                          <h5 className="font-semibold text-sm mb-1 line-clamp-2">{book.title}</h5>
+                          <p className="text-text-secondary text-xs mb-2">av {book.author}</p>
+                          {book.reviewCount > 1 && (
+                            <div className="bg-accent-gold/20 text-accent-gold text-xs px-2 py-1 rounded">
+                              {book.reviewCount} recensioner
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Manual mapping button as backup */}
+              <div className="mt-8 pt-4 border-t border-dark-elevated">
                 <Button
                   onClick={() => {
                     setEditingMapping(null);
                     setShowMappingDialog(true);
                   }}
-                  className="bg-accent-gold hover:bg-accent-gold/90 text-dark font-medium"
-                  data-testid="create-mapping-btn"
+                  variant="outline"
+                  size="sm"
+                  className="text-xs"
+                  data-testid="manual-mapping-btn"
                 >
-                  <Plus className="mr-2 h-4 w-4" />
-                  Ny Mappning
+                  <Plus className="mr-2 h-3 w-3" />
+                  Skapa manuell mappning
                 </Button>
               </div>
-
-              {bookMappings.length === 0 ? (
-                <div className="text-center py-8 text-text-secondary" data-testid="no-mappings">
-                  <Link2 className="mx-auto h-12 w-12 mb-4 opacity-50" />
-                  <h4 className="text-lg mb-2">Inga bokmappningar ännu</h4>
-                  <p className="text-sm mb-4">Skapa mappningar för att slå samman olika versioner av samma bok</p>
-                  <Button
-                    onClick={() => {
-                      setEditingMapping(null);
-                      setShowMappingDialog(true);
-                    }}
-                    variant="outline"
-                  >
-                    Skapa första mappningen
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {bookMappings.map((mapping) => (
-                    <div
-                      key={mapping.id}
-                      className="bg-dark rounded-lg p-4 border border-dark-elevated"
-                      data-testid={`mapping-${mapping.id}`}
-                    >
-                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <h4 className="font-semibold text-lg">{mapping.canonicalTitle}</h4>
-                            <span className="text-sm text-text-secondary">av {mapping.canonicalAuthor}</span>
-                          </div>
-                          <div className="text-sm text-text-secondary">
-                            <p>Alternativa titlar: {mapping.alternativeTitles.join(", ") || "Inga"}</p>
-                            <p>Alternativa författare: {mapping.alternativeAuthors.join(", ") || "Inga"}</p>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setEditingMapping(mapping);
-                              setShowMappingDialog(true);
-                            }}
-                            data-testid={`edit-mapping-${mapping.id}`}
-                          >
-                            <Edit className="h-4 w-4 mr-1" />
-                            Redigera
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              if (confirm("Är du säker på att du vill ta bort denna mappning?")) {
-                                deleteMappingMutation.mutate(mapping.id, {
-                                  onSuccess: () => {
-                                    toast({
-                                      title: "Mappning borttagen",
-                                      description: "Bokmappningen har tagits bort.",
-                                    });
-                                  },
-                                });
-                              }
-                            }}
-                            className="text-red-400 hover:text-red-300"
-                            data-testid={`delete-mapping-${mapping.id}`}
-                          >
-                            <Trash2 className="h-4 w-4 mr-1" />
-                            Ta bort
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           </TabsContent>
 
@@ -1208,6 +1316,127 @@ export default function Admin() {
           />
         </DialogContent>
       </Dialog>
+
+      {/* Mapping Confirmation Dialog */}
+      <Dialog open={showMappingConfirmDialog} onOpenChange={setShowMappingConfirmDialog}>
+        <DialogContent className="bg-dark-surface border-dark-elevated text-text-primary max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Mappa Böcker</DialogTitle>
+          </DialogHeader>
+          {draggedBook && dropTargetBook && (
+            <div className="space-y-6">
+              <p className="text-text-secondary">
+                Du är på väg att mappa dessa böcker som samma bok. Välj vilken version som ska vara huvudversionen:
+              </p>
+              
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Dragged book option */}
+                <div className="space-y-4">
+                  <div className="bg-dark rounded-lg p-4 border border-dark-elevated">
+                    <div className="text-center mb-4">
+                      {draggedBook.coverImagePath ? (
+                        <img
+                          src={draggedBook.coverImagePath}
+                          alt={`Omslag för ${draggedBook.title}`}
+                          className="w-full h-48 object-cover rounded mx-auto"
+                        />
+                      ) : (
+                        <div className="w-full h-48 bg-dark-elevated rounded flex items-center justify-center text-4xl">
+                          📚
+                        </div>
+                      )}
+                    </div>
+                    <h4 className="font-semibold text-lg mb-1">{draggedBook.title}</h4>
+                    <p className="text-text-secondary mb-4">av {draggedBook.author}</p>
+                  </div>
+                  <Button
+                    onClick={() => {
+                      createMappingMutation.mutate({
+                        canonicalTitle: draggedBook.title,
+                        canonicalAuthor: draggedBook.author,
+                        mappedTitle: dropTargetBook.title,
+                        mappedAuthor: dropTargetBook.author,
+                      }, {
+                        onSuccess: () => {
+                          toast({
+                            title: "Mappning skapad",
+                            description: `"${draggedBook.title}" är nu huvudversionen.`,
+                          });
+                          setShowMappingConfirmDialog(false);
+                          setDraggedBook(null);
+                          setDropTargetBook(null);
+                        },
+                      });
+                    }}
+                    className="w-full bg-accent-gold hover:bg-accent-gold/90 text-dark"
+                    data-testid="choose-dragged-book"
+                  >
+                    Använd denna som huvudversion
+                  </Button>
+                </div>
+
+                {/* Drop target book option */}
+                <div className="space-y-4">
+                  <div className="bg-dark rounded-lg p-4 border border-dark-elevated">
+                    <div className="text-center mb-4">
+                      {dropTargetBook.coverImagePath ? (
+                        <img
+                          src={dropTargetBook.coverImagePath}
+                          alt={`Omslag för ${dropTargetBook.title}`}
+                          className="w-full h-48 object-cover rounded mx-auto"
+                        />
+                      ) : (
+                        <div className="w-full h-48 bg-dark-elevated rounded flex items-center justify-center text-4xl">
+                          📚
+                        </div>
+                      )}
+                    </div>
+                    <h4 className="font-semibold text-lg mb-1">{dropTargetBook.title}</h4>
+                    <p className="text-text-secondary mb-4">av {dropTargetBook.author}</p>
+                  </div>
+                  <Button
+                    onClick={() => {
+                      createMappingMutation.mutate({
+                        canonicalTitle: dropTargetBook.title,
+                        canonicalAuthor: dropTargetBook.author,
+                        mappedTitle: draggedBook.title,
+                        mappedAuthor: draggedBook.author,
+                      }, {
+                        onSuccess: () => {
+                          toast({
+                            title: "Mappning skapad",
+                            description: `"${dropTargetBook.title}" är nu huvudversionen.`,
+                          });
+                          setShowMappingConfirmDialog(false);
+                          setDraggedBook(null);
+                          setDropTargetBook(null);
+                        },
+                      });
+                    }}
+                    className="w-full bg-accent-gold hover:bg-accent-gold/90 text-dark"
+                    data-testid="choose-target-book"
+                  >
+                    Använd denna som huvudversion
+                  </Button>
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowMappingConfirmDialog(false);
+                    setDraggedBook(null);
+                    setDropTargetBook(null);
+                  }}
+                >
+                  Avbryt
+                </Button>
+              </DialogFooter>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
@@ -1219,59 +1448,23 @@ function BookMappingForm({
   onCancel
 }: {
   mapping: BookMapping | null;
-  onSave: (data: Omit<BookMapping, "id">) => void;
+  onSave: (data: Omit<BookMapping, "id" | "createdAt">) => void;
   onCancel: () => void;
 }) {
   const [formData, setFormData] = useState({
     canonicalTitle: mapping?.canonicalTitle || '',
     canonicalAuthor: mapping?.canonicalAuthor || '',
-    alternativeTitles: mapping?.alternativeTitles || [],
-    alternativeAuthors: mapping?.alternativeAuthors || [],
+    mappedTitle: mapping?.mappedTitle || '',
+    mappedAuthor: mapping?.mappedAuthor || '',
   });
-
-  const [newAlternativeTitle, setNewAlternativeTitle] = useState('');
-  const [newAlternativeAuthor, setNewAlternativeAuthor] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.canonicalTitle.trim() || !formData.canonicalAuthor.trim()) {
+    if (!formData.canonicalTitle.trim() || !formData.canonicalAuthor.trim() || 
+        !formData.mappedTitle.trim() || !formData.mappedAuthor.trim()) {
       return;
     }
     onSave(formData);
-  };
-
-  const addAlternativeTitle = () => {
-    if (newAlternativeTitle.trim() && !formData.alternativeTitles.includes(newAlternativeTitle.trim())) {
-      setFormData(prev => ({
-        ...prev,
-        alternativeTitles: [...prev.alternativeTitles, newAlternativeTitle.trim()]
-      }));
-      setNewAlternativeTitle('');
-    }
-  };
-
-  const removeAlternativeTitle = (title: string) => {
-    setFormData(prev => ({
-      ...prev,
-      alternativeTitles: prev.alternativeTitles.filter(t => t !== title)
-    }));
-  };
-
-  const addAlternativeAuthor = () => {
-    if (newAlternativeAuthor.trim() && !formData.alternativeAuthors.includes(newAlternativeAuthor.trim())) {
-      setFormData(prev => ({
-        ...prev,
-        alternativeAuthors: [...prev.alternativeAuthors, newAlternativeAuthor.trim()]
-      }));
-      setNewAlternativeAuthor('');
-    }
-  };
-
-  const removeAlternativeAuthor = (author: string) => {
-    setFormData(prev => ({
-      ...prev,
-      alternativeAuthors: prev.alternativeAuthors.filter(a => a !== author)
-    }));
   };
 
   return (
@@ -1302,87 +1495,27 @@ function BookMappingForm({
         </div>
 
         <div>
-          <Label>Alternativa titlar</Label>
-          <div className="space-y-2">
-            <div className="flex gap-2">
-              <Input
-                value={newAlternativeTitle}
-                onChange={(e) => setNewAlternativeTitle(e.target.value)}
-                className="bg-dark-elevated border-gray-600"
-                placeholder="Lägg till alternativ titel..."
-                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addAlternativeTitle())}
-              />
-              <Button
-                type="button"
-                onClick={addAlternativeTitle}
-                variant="outline"
-                size="sm"
-                disabled={!newAlternativeTitle.trim()}
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-            {formData.alternativeTitles.length > 0 && (
-              <div className="space-y-1">
-                {formData.alternativeTitles.map((title) => (
-                  <div key={title} className="flex items-center justify-between bg-dark-elevated px-3 py-2 rounded">
-                    <span className="text-sm">{title}</span>
-                    <Button
-                      type="button"
-                      onClick={() => removeAlternativeTitle(title)}
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 w-6 p-0 hover:bg-red-600/20"
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <Label htmlFor="mappedTitle">Alternativ titel *</Label>
+          <Input
+            id="mappedTitle"
+            value={formData.mappedTitle}
+            onChange={(e) => setFormData(prev => ({ ...prev, mappedTitle: e.target.value }))}
+            className="bg-dark-elevated border-gray-600"
+            placeholder="Titel som ska mappas till den kanoniska"
+            required
+          />
         </div>
 
         <div>
-          <Label>Alternativa författare</Label>
-          <div className="space-y-2">
-            <div className="flex gap-2">
-              <Input
-                value={newAlternativeAuthor}
-                onChange={(e) => setNewAlternativeAuthor(e.target.value)}
-                className="bg-dark-elevated border-gray-600"
-                placeholder="Lägg till alternativ författare..."
-                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addAlternativeAuthor())}
-              />
-              <Button
-                type="button"
-                onClick={addAlternativeAuthor}
-                variant="outline"
-                size="sm"
-                disabled={!newAlternativeAuthor.trim()}
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-            {formData.alternativeAuthors.length > 0 && (
-              <div className="space-y-1">
-                {formData.alternativeAuthors.map((author) => (
-                  <div key={author} className="flex items-center justify-between bg-dark-elevated px-3 py-2 rounded">
-                    <span className="text-sm">{author}</span>
-                    <Button
-                      type="button"
-                      onClick={() => removeAlternativeAuthor(author)}
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 w-6 p-0 hover:bg-red-600/20"
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <Label htmlFor="mappedAuthor">Alternativ författare *</Label>
+          <Input
+            id="mappedAuthor"
+            value={formData.mappedAuthor}
+            onChange={(e) => setFormData(prev => ({ ...prev, mappedAuthor: e.target.value }))}
+            className="bg-dark-elevated border-gray-600"
+            placeholder="Författare som ska mappas till den kanoniska"
+            required
+          />
         </div>
       </div>
 
