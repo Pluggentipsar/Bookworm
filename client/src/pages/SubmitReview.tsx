@@ -79,7 +79,7 @@ export default function SubmitReview() {
     defaultValues: {
       title: "",
       author: "",
-      reviewerName: "",
+      reviewerName: "Anonym", // Set a default anonymous name
       rating: 0,
       reviewText: "",
       coverImagePath: "",
@@ -100,7 +100,7 @@ export default function SubmitReview() {
       form.reset({
         title: "",
         author: "",
-        reviewerName: "",
+        reviewerName: "Anonym",
         rating: 0,
         reviewText: "",
         coverImagePath: "",
@@ -413,24 +413,6 @@ export default function SubmitReview() {
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="reviewerName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Ditt Namn *</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Ditt förnamn (t.ex. Emma)"
-                          {...field}
-                          className="bg-dark-surface border-gray-600 text-text-primary placeholder-text-muted focus:border-accent-gold"
-                          data-testid="reviewer-input"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
 
 
                 <FormField
