@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import StarRating from "@/components/StarRating";
 import { ObjectUploader } from "@/components/ObjectUploader";
@@ -19,6 +20,7 @@ interface GoogleBook {
   volumeInfo: {
     title: string;
     authors?: string[];
+    categories?: string[];
     imageLinks?: {
       thumbnail?: string;
       smallThumbnail?: string;
@@ -38,6 +40,28 @@ export default function SubmitReview() {
   const [googleBookSuggestions, setGoogleBookSuggestions] = useState<GoogleBook[]>([]);
   const [isSearchingBooks, setIsSearchingBooks] = useState(false);
   const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
+  
+  // Common book genres for manual selection
+  const commonGenres = [
+    "Fantasy",
+    "Deckare/Thriller",
+    "Science Fiction",
+    "Romantik",
+    "Drama",
+    "Ungdomsroman",
+    "Klassiker",
+    "Biografi",
+    "Historia",
+    "Deckare",
+    "Thriller",
+    "Humor",
+    "Äventyr",
+    "Skräck",
+    "Komedi",
+    "Familj",
+    "Vänskap",
+    "Vet ej"
+  ];
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -59,6 +83,7 @@ export default function SubmitReview() {
       rating: 0,
       reviewText: "",
       coverImagePath: "",
+      genre: "",
     },
   });
 
@@ -72,7 +97,15 @@ export default function SubmitReview() {
         title: "Recension skickad!",
         description: "Din bokrecension har skickats för granskning. Tack för ditt bidrag!",
       });
-      form.reset();
+      form.reset({
+        title: "",
+        author: "",
+        reviewerName: "",
+        rating: 0,
+        reviewText: "",
+        coverImagePath: "",
+        genre: "",
+      });
       setCoverImagePath("");
       setGoogleBookSuggestions([]);
       queryClient.invalidateQueries({ queryKey: ["/api/reviews"] });
@@ -158,6 +191,19 @@ export default function SubmitReview() {
     form.setValue("title", book.volumeInfo.title);
     if (book.volumeInfo.authors?.length) {
       form.setValue("author", book.volumeInfo.authors[0]);
+    }
+    
+    // Set genre from Google Books categories
+    if (book.volumeInfo.categories?.length) {
+      // Use the first category and clean it up
+      let genre = book.volumeInfo.categories[0];
+      // Remove common prefixes that aren't useful as genres
+      genre = genre.replace(/^(Juvenile )?Fiction\//, '')
+                   .replace(/^(Juvenile )?Nonfiction\//, '')
+                   .replace(/^Fiction\//, '')
+                   .replace(/^Nonfiction\//, '')
+                   .trim();
+      form.setValue("genre", genre);
     }
     
     // Use highest quality Google Books cover image available
@@ -306,6 +352,31 @@ export default function SubmitReview() {
                           data-testid="author-input"
                         />
                       </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="genre"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Genre</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-dark-surface border-gray-600 text-text-primary focus:border-accent-gold" data-testid="genre-select">
+                            <SelectValue placeholder="Välj genre (fylls i automatiskt från Google Books)" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="bg-dark-surface border-gray-600">
+                          {commonGenres.map((genre) => (
+                            <SelectItem key={genre} value={genre} className="text-text-primary hover:bg-dark-elevated">
+                              {genre}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
