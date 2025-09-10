@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, X, Eye, Printer, Download, Edit, Trash2, BarChart3, Filter, Link2, Plus } from "lucide-react";
+import { Check, X, Eye, Printer, Download, Edit, Trash2, BarChart3, Filter, Link2, Plus, Upload } from "lucide-react";
 import { type BookReview, type BookMapping } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -14,6 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import StarRating from "@/components/StarRating";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import type { UploadResult } from "@uppy/core";
 
 interface BookStat {
   title: string;
@@ -1594,7 +1596,54 @@ function EditReviewForm({
     reviewText: review.reviewText || '',
     rating: review.rating,
     reviewerName: review.reviewerName || '',
+    genre: review.genre || '',
+    coverImagePath: review.coverImagePath || '',
   });
+  
+  const { toast } = useToast();
+
+  const { data: genres = [] } = useQuery<string[]>({
+    queryKey: ["/api/genres"],
+  });
+
+  const handleGetUploadParameters = async () => {
+    const response = await apiRequest("POST", "/api/objects/upload");
+    const data = await response.json();
+    return {
+      method: "PUT" as const,
+      url: data.uploadURL,
+    };
+  };
+
+  const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadedFile = result.successful[0];
+      const uploadURL = uploadedFile.uploadURL;
+      
+      if (uploadURL) {
+        try {
+          const response = await apiRequest("POST", "/api/objects/normalize", {
+            uploadURL: uploadURL
+          });
+          const data = await response.json();
+          const normalizedPath = data.objectPath;
+          
+          setFormData(prev => ({ ...prev, coverImagePath: normalizedPath }));
+          toast({
+            title: "Omslag uppdaterat!",
+            description: "Det nya omslaget har laddats upp.",
+          });
+        } catch (error) {
+          console.error("Error normalizing upload URL:", error);
+          toast({
+            title: "Fel vid uppladdning",
+            description: "Något gick fel när omslaget skulle sparas.",
+            variant: "destructive",
+          });
+        }
+      }
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1634,6 +1683,24 @@ function EditReviewForm({
         />
       </div>
       <div>
+        <Label htmlFor="genre">Genre</Label>
+        <Select 
+          value={formData.genre} 
+          onValueChange={(value) => setFormData(prev => ({ ...prev, genre: value }))}
+        >
+          <SelectTrigger className="bg-dark-elevated border-gray-600">
+            <SelectValue placeholder="Välj genre" />
+          </SelectTrigger>
+          <SelectContent>
+            {genres.map((genre) => (
+              <SelectItem key={genre} value={genre}>
+                {genre}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div>
         <Label htmlFor="rating">Betyg</Label>
         <Select 
           value={formData.rating.toString()} 
@@ -1650,6 +1717,51 @@ function EditReviewForm({
             <SelectItem value="5">5 stjärnor</SelectItem>
           </SelectContent>
         </Select>
+      </div>
+      <div>
+        <Label>Bokframsida</Label>
+        <div className="mt-2">
+          {formData.coverImagePath ? (
+            <div className="flex items-center space-x-4">
+              <img 
+                src={formData.coverImagePath} 
+                alt="Nuvarande bokframsida" 
+                className="h-20 w-16 object-cover rounded border"
+              />
+              <div className="flex-1">
+                <p className="text-sm text-text-secondary mb-2">Nuvarande omslag</p>
+                <ObjectUploader
+                  maxNumberOfFiles={1}
+                  maxFileSize={10485760}
+                  onGetUploadParameters={handleGetUploadParameters}
+                  onComplete={handleUploadComplete}
+                  buttonClassName="text-sm"
+                >
+                  <div className="flex items-center space-x-2">
+                    <Upload className="h-4 w-4" />
+                    <span>Byt omslag</span>
+                  </div>
+                </ObjectUploader>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <p className="text-sm text-text-secondary mb-2">Inget omslag valt</p>
+              <ObjectUploader
+                maxNumberOfFiles={1}
+                maxFileSize={10485760}
+                onGetUploadParameters={handleGetUploadParameters}
+                onComplete={handleUploadComplete}
+                buttonClassName="text-sm"
+              >
+                <div className="flex items-center space-x-2">
+                  <Upload className="h-4 w-4" />
+                  <span>Ladda upp omslag</span>
+                </div>
+              </ObjectUploader>
+            </div>
+          )}
+        </div>
       </div>
       <div>
         <Label htmlFor="reviewText">Recension</Label>
