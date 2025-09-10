@@ -3,6 +3,7 @@ import { type BookReview } from "@shared/schema";
 import BookCarousel from "@/components/BookCarousel";
 import bakgrundImage from "@assets/bakgrund_svart_1755521874218.png";
 import { useState, useRef } from "react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface GroupedBookReview {
   canonicalTitle: string;
@@ -16,8 +17,20 @@ interface GroupedBookReview {
 
 export default function Home() {
   const [carouselRef, setCarouselRef] = useState<any>(null);
+  const [selectedGenre, setSelectedGenre] = useState<string>("alla");
+  
+  const { data: genres = [] } = useQuery<string[]>({
+    queryKey: ["/api/genres"],
+  });
+  
   const { data: featuredBooks = [], isLoading } = useQuery<GroupedBookReview[]>({
-    queryKey: ["/api/books/featured"],
+    queryKey: ["/api/books/featured", selectedGenre],
+    queryFn: async () => {
+      const params = selectedGenre !== "alla" ? `?genre=${encodeURIComponent(selectedGenre)}` : "";
+      const response = await fetch(`/api/books/featured${params}`);
+      if (!response.ok) throw new Error('Failed to fetch featured books');
+      return response.json();
+    },
   });
 
   return (
@@ -38,6 +51,23 @@ export default function Home() {
           <p className="text-xs sm:text-sm md:text-lg lg:text-xl text-[#a7a7b0] mb-2 sm:mb-4 max-w-2xl mx-auto px-2" data-testid="hero-subtitle">
             Utforska boktips från våra elever och hitta din nästa spännande läsupplevelse
           </p>
+          
+          {/* Genre Filter */}
+          <div className="mb-3 md:mb-4">
+            <Select value={selectedGenre} onValueChange={setSelectedGenre}>
+              <SelectTrigger className="w-48 mx-auto bg-black/60 border-white/20 text-white backdrop-blur-sm" data-testid="genre-filter">
+                <SelectValue placeholder="Filtrera efter genre" />
+              </SelectTrigger>
+              <SelectContent className="bg-dark-surface border-gray-600">
+                <SelectItem value="alla" className="text-text-primary hover:bg-dark-elevated">Alla genrer</SelectItem>
+                {genres.map((genre) => (
+                  <SelectItem key={genre} value={genre} className="text-text-primary hover:bg-dark-elevated">
+                    {genre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           
           {/* Navigation Controls - moved here */}
           <div className="flex flex-row gap-1 md:gap-3 justify-center">

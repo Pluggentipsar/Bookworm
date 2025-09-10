@@ -21,12 +21,13 @@ export interface IStorage {
   getApprovedBookReviews(): Promise<BookReview[]>;
   getPendingBookReviews(): Promise<BookReview[]>;
   getFeaturedBookReviews(): Promise<BookReview[]>;
-  getGroupedFeaturedBooks(): Promise<GroupedBookReview[]>;
+  getGroupedFeaturedBooks(genre?: string): Promise<GroupedBookReview[]>;
   createBookReview(review: InsertBookReview): Promise<BookReview>;
   updateBookReview(id: string, updates: UpdateBookReview): Promise<BookReview | undefined>;
   deleteBookReview(id: string): Promise<boolean>;
   searchBookReviews(query: string): Promise<BookReview[]>;
   sortBookReviews(reviews: BookReview[], sortBy: string): BookReview[];
+  getAllGenres(): Promise<string[]>;
   
   // Book Mapping operations
   getAllBookMappings(): Promise<BookMapping[]>;
@@ -100,6 +101,7 @@ export class MemStorage implements IStorage {
         reviewText: review.reviewText || null,
         coverImagePath: review.coverImagePath || null,
         googleBooksId: null,
+        genre: null, // Explicitly set genre to null for seed data
       };
       this.bookReviews.set(bookReview.id, bookReview);
     });
@@ -157,6 +159,7 @@ export class MemStorage implements IStorage {
       reviewText: insertReview.reviewText || null,
       coverImagePath: insertReview.coverImagePath || null,
       googleBooksId: insertReview.googleBooksId || null,
+      genre: insertReview.genre || null,
     };
     this.bookReviews.set(id, bookReview);
     return bookReview;
@@ -228,8 +231,33 @@ export class MemStorage implements IStorage {
     }
   }
 
-  async getGroupedFeaturedBooks(): Promise<GroupedBookReview[]> {
-    const featuredReviews = await this.getFeaturedBookReviews();
+  async getAllGenres(): Promise<string[]> {
+    const reviews = Array.from(this.bookReviews.values()).filter(review => review.isApproved);
+    const genres = new Set<string>();
+    
+    reviews.forEach(review => {
+      if (review.genre && review.genre.trim() !== '') {
+        genres.add(review.genre);
+      }
+    });
+    
+    // Add common genres if not present
+    const commonGenres = ['Fantasy', 'Deckare/Thriller', 'Science Fiction', 'Romantik', 'Drama', 'Ungdomsroman', 'Klassiker', 'Biografi', 'Historia', 'Vet ej'];
+    commonGenres.forEach(genre => genres.add(genre));
+    
+    return Array.from(genres).sort();
+  }
+
+  async getGroupedFeaturedBooks(genre?: string): Promise<GroupedBookReview[]> {
+    let featuredReviews = await this.getFeaturedBookReviews();
+    
+    // Filter by genre if provided
+    if (genre && genre.toLowerCase() !== 'alla') {
+      featuredReviews = featuredReviews.filter(review => 
+        review.genre?.toLowerCase() === genre.toLowerCase()
+      );
+    }
+    
     return this.groupReviewsByBook(featuredReviews);
   }
 
@@ -496,8 +524,16 @@ export class DatabaseStorage implements IStorage {
     return newUser;
   }
 
-  async getGroupedFeaturedBooks(): Promise<GroupedBookReview[]> {
-    const featuredReviews = await this.getFeaturedBookReviews();
+  async getGroupedFeaturedBooks(genre?: string): Promise<GroupedBookReview[]> {
+    let featuredReviews = await this.getFeaturedBookReviews();
+    
+    // Filter by genre if provided
+    if (genre && genre.toLowerCase() !== 'alla') {
+      featuredReviews = featuredReviews.filter(review => 
+        review.genre?.toLowerCase() === genre.toLowerCase()
+      );
+    }
+    
     return this.groupReviewsByBook(featuredReviews);
   }
 
@@ -582,6 +618,23 @@ export class DatabaseStorage implements IStorage {
   async deleteBookMapping(id: string): Promise<boolean> {
     const result = await db.delete(bookMappings).where(eq(bookMappings.id, id));
     return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  async getAllGenres(): Promise<string[]> {
+    const reviews = await this.getApprovedBookReviews();
+    const genres = new Set<string>();
+    
+    reviews.forEach(review => {
+      if (review.genre && review.genre.trim() !== '') {
+        genres.add(review.genre);
+      }
+    });
+    
+    // Add common genres if not present
+    const commonGenres = ['Fantasy', 'Deckare/Thriller', 'Science Fiction', 'Romantik', 'Drama', 'Ungdomsroman', 'Klassiker', 'Biografi', 'Historia', 'Vet ej'];
+    commonGenres.forEach(genre => genres.add(genre));
+    
+    return Array.from(genres).sort();
   }
 }
 

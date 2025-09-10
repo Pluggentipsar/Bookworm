@@ -38,7 +38,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get grouped featured books for carousel (multiple reviews per book)
   app.get("/api/books/featured", async (req, res) => {
     try {
-      const groupedBooks = await storage.getGroupedFeaturedBooks();
+      const { genre } = req.query;
+      const groupedBooks = await storage.getGroupedFeaturedBooks(genre as string);
       res.json(groupedBooks);
     } catch (error) {
       console.error("Error fetching grouped featured books:", error);
@@ -71,6 +72,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(approvedResults);
     } catch (error) {
       console.error("Error searching reviews:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Get all unique genres from approved reviews
+  app.get("/api/genres", async (req, res) => {
+    try {
+      const genres = await storage.getAllGenres();
+      res.json(genres);
+    } catch (error) {
+      console.error("Error fetching genres:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });
