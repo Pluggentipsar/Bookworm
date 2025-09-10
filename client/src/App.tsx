@@ -19,6 +19,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/all-tips" component={AllTips} />
       <Route path="/submit-review" component={SubmitReview} />
+      <Route path="/submit" component={SubmitReview} />
       <Route path="/login">
         <LoginPage />
       </Route>
