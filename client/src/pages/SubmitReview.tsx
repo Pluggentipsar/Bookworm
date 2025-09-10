@@ -203,7 +203,38 @@ export default function SubmitReview() {
                    .replace(/^Fiction\//, '')
                    .replace(/^Nonfiction\//, '')
                    .trim();
-      form.setValue("genre", genre);
+      
+      // Map Google Books categories to our common genres
+      const categoryMapping: { [key: string]: string } = {
+        'Fantasy': 'Fantasy',
+        'Science Fiction': 'Science Fiction',
+        'Mystery & Detective': 'Deckare/Thriller',
+        'Romance': 'Romantik',
+        'Biography': 'Biografi',
+        'History': 'Historia',
+        'Young Adult': 'Ungdomsroman',
+        'Horror': 'Skräck',
+        'Adventure': 'Äventyr',
+        'Humor': 'Humor',
+        'Family': 'Familj',
+        'Friendship': 'Vänskap'
+      };
+      
+      // Try to find a matching genre, otherwise use the cleaned category
+      const mappedGenre = categoryMapping[genre] || genre;
+      
+      // Only set if it exists in our common genres list, otherwise set "Vet ej"
+      if (commonGenres.includes(mappedGenre)) {
+        form.setValue("genre", mappedGenre);
+      } else {
+        form.setValue("genre", "Vet ej");
+      }
+      
+      console.log("Google Books category:", book.volumeInfo.categories[0], "→ Mapped genre:", mappedGenre);
+    } else {
+      // No categories available, set to "Vet ej"
+      form.setValue("genre", "Vet ej");
+      console.log("No categories available for this book");
     }
     
     // Use highest quality Google Books cover image available
@@ -317,6 +348,25 @@ export default function SubmitReview() {
               <div className="space-y-3 md:space-y-6">
                 <FormField
                   control={form.control}
+                  name="author"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Författare *</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Författarens namn"
+                          {...field}
+                          className="bg-dark-surface border-gray-600 text-text-primary placeholder-text-muted focus:border-accent-gold"
+                          data-testid="author-input"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="title"
                   render={({ field }) => (
                     <FormItem>
@@ -340,30 +390,11 @@ export default function SubmitReview() {
 
                 <FormField
                   control={form.control}
-                  name="author"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Författare *</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Författarens namn"
-                          {...field}
-                          className="bg-dark-surface border-gray-600 text-text-primary placeholder-text-muted focus:border-accent-gold"
-                          data-testid="author-input"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
                   name="genre"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Genre</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value || ""}>
                         <FormControl>
                           <SelectTrigger className="bg-dark-surface border-gray-600 text-text-primary focus:border-accent-gold" data-testid="genre-select">
                             <SelectValue placeholder="Välj genre (fylls i automatiskt från Google Books)" />
