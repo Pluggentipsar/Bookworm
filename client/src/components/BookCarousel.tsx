@@ -281,30 +281,21 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
                 )}
               </div>
 
-              {/* Reviews - Show latest or combine multiple */}
+              {/* Reviews - Show max 2 review texts without individual ratings */}
               {currentBook.reviews.length > 0 && (
                 <div className="space-y-1 md:space-y-2">
-                  {currentBook.reviews.slice(0, currentBook.totalReviews === 1 ? 1 : 2).map((review, index) => (
+                  {currentBook.reviews.slice(0, 2).map((review, index) => (
                     <blockquote 
                       key={review.id}
-                      className={cn(
-                        "text-sm md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium px-2 md:px-0",
-                        currentBook.totalReviews > 1 && "text-xs md:text-base lg:text-lg"
-                      )}
+                      className="text-sm md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium px-2 md:px-0"
                       style={{
                         display: '-webkit-box',
-                        WebkitLineClamp: currentBook.totalReviews === 1 ? 4 : 2,
+                        WebkitLineClamp: currentBook.totalReviews === 1 ? 4 : 3,
                         WebkitBoxOrient: 'vertical',
                         overflow: 'hidden'
                       }}
                       data-testid={`book-review-${index}`}
                     >
-                      {currentBook.totalReviews > 1 && (
-                        <span className="inline-flex items-center gap-1 mr-2">
-                          <StarRating rating={review.rating} readonly size="sm" />
-                          <span className="text-[#ffd166] text-xs font-bold">{review.rating}/5</span>
-                        </span>
-                      )}
                       "{review.reviewText}"
                     </blockquote>
                   ))}
