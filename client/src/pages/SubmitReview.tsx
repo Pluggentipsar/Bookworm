@@ -295,12 +295,28 @@ export default function SubmitReview() {
       const uploadURL = uploadedFile.uploadURL;
       
       if (uploadURL) {
-        setCoverImagePath(uploadURL);
-        form.setValue("coverImagePath", uploadURL);
-        toast({
-          title: "Bild uppladdad!",
-          description: "Bokframsidan har laddats upp framgångsrikt.",
-        });
+        try {
+          // Normalize the upload URL to our backend path format
+          const response = await apiRequest("POST", "/api/objects/normalize", {
+            uploadURL: uploadURL
+          });
+          const data = await response.json();
+          const normalizedPath = data.objectPath;
+          
+          setCoverImagePath(normalizedPath);
+          form.setValue("coverImagePath", normalizedPath);
+          toast({
+            title: "Bild uppladdad!",
+            description: "Bokframsidan har laddats upp framgångsrikt.",
+          });
+        } catch (error) {
+          console.error("Error normalizing upload URL:", error);
+          toast({
+            title: "Fel vid uppladdning",
+            description: "Något gick fel när bilden skulle sparas.",
+            variant: "destructive",
+          });
+        }
       }
     }
   };

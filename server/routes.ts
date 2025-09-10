@@ -278,6 +278,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Normalize uploaded object URL to backend path
+  app.post("/api/objects/normalize", async (req, res) => {
+    try {
+      const { uploadURL } = req.body;
+      if (!uploadURL) {
+        return res.status(400).json({ error: "uploadURL is required" });
+      }
+
+      const objectPath = objectStorageService.normalizeObjectEntityPath(uploadURL);
+      res.json({ objectPath });
+    } catch (error) {
+      console.error("Error normalizing object URL:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Set cover image for book review
   app.put("/api/reviews/:id/cover", async (req, res) => {
     try {
