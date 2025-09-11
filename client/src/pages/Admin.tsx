@@ -1730,35 +1730,120 @@ function EditReviewForm({
               />
               <div className="flex-1">
                 <p className="text-sm text-text-secondary mb-2">Nuvarande omslag</p>
-                <ObjectUploader
-                  maxNumberOfFiles={1}
-                  maxFileSize={10485760}
-                  onGetUploadParameters={handleGetUploadParameters}
-                  onComplete={handleUploadComplete}
-                  buttonClassName="text-sm"
-                >
-                  <div className="flex items-center space-x-2">
-                    <Upload className="h-4 w-4" />
-                    <span>Byt omslag</span>
-                  </div>
-                </ObjectUploader>
+                <div className="flex space-x-2">
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        try {
+                          const uploadParams = await handleGetUploadParameters();
+                          const response = await fetch(uploadParams.url, {
+                            method: uploadParams.method,
+                            body: file,
+                            headers: {
+                              'Content-Type': file.type,
+                            },
+                          });
+                          
+                          if (response.ok) {
+                            const normalizeResponse = await apiRequest("POST", "/api/objects/normalize", {
+                              uploadURL: uploadParams.url
+                            });
+                            const data = await normalizeResponse.json();
+                            setFormData(prev => ({ ...prev, coverImagePath: data.objectPath }));
+                            toast({
+                              title: "Omslag uppdaterat!",
+                              description: "Det nya omslaget har laddats upp.",
+                            });
+                          }
+                        } catch (error) {
+                          console.error("Error uploading file:", error);
+                          toast({
+                            title: "Fel vid uppladdning",
+                            description: "Något gick fel när omslaget skulle sparas.",
+                            variant: "destructive",
+                          });
+                        }
+                      }
+                    }}
+                    className="hidden"
+                    id="cover-upload"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => document.getElementById('cover-upload')?.click()}
+                  >
+                    <Upload className="h-4 w-4 mr-2" />
+                    Byt omslag
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setFormData(prev => ({ ...prev, coverImagePath: '' }))}
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    Ta bort
+                  </Button>
+                </div>
               </div>
             </div>
           ) : (
             <div>
               <p className="text-sm text-text-secondary mb-2">Inget omslag valt</p>
-              <ObjectUploader
-                maxNumberOfFiles={1}
-                maxFileSize={10485760}
-                onGetUploadParameters={handleGetUploadParameters}
-                onComplete={handleUploadComplete}
-                buttonClassName="text-sm"
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    try {
+                      const uploadParams = await handleGetUploadParameters();
+                      const response = await fetch(uploadParams.url, {
+                        method: uploadParams.method,
+                        body: file,
+                        headers: {
+                          'Content-Type': file.type,
+                        },
+                      });
+                      
+                      if (response.ok) {
+                        const normalizeResponse = await apiRequest("POST", "/api/objects/normalize", {
+                          uploadURL: uploadParams.url
+                        });
+                        const data = await normalizeResponse.json();
+                        setFormData(prev => ({ ...prev, coverImagePath: data.objectPath }));
+                        toast({
+                          title: "Omslag uppdaterat!",
+                          description: "Det nya omslaget har laddats upp.",
+                        });
+                      }
+                    } catch (error) {
+                      console.error("Error uploading file:", error);
+                      toast({
+                        title: "Fel vid uppladdning",
+                        description: "Något gick fel när omslaget skulle sparas.",
+                        variant: "destructive",
+                      });
+                    }
+                  }
+                }}
+                className="hidden"
+                id="cover-upload-new"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => document.getElementById('cover-upload-new')?.click()}
               >
-                <div className="flex items-center space-x-2">
-                  <Upload className="h-4 w-4" />
-                  <span>Ladda upp omslag</span>
-                </div>
-              </ObjectUploader>
+                <Upload className="h-4 w-4 mr-2" />
+                Ladda upp omslag
+              </Button>
             </div>
           )}
         </div>
