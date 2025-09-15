@@ -191,8 +191,10 @@ export default function Admin() {
     if (draggedBook && draggedBook !== targetBook) {
       setDropTargetBook(targetBook);
       setShowMappingConfirmDialog(true);
+    } else {
+      // Only clear if we're not opening the dialog
+      setDraggedBook(null);
     }
-    setDraggedBook(null);
   };
 
   const handleApprove = (id: string) => {
@@ -1352,7 +1354,14 @@ export default function Admin() {
       </Dialog>
 
       {/* Mapping Confirmation Dialog */}
-      <Dialog open={showMappingConfirmDialog} onOpenChange={setShowMappingConfirmDialog}>
+      <Dialog open={showMappingConfirmDialog} onOpenChange={(open) => {
+        setShowMappingConfirmDialog(open);
+        if (!open) {
+          // Clear when dialog is closed
+          setDraggedBook(null);
+          setDropTargetBook(null);
+        }
+      }}>
         <DialogContent className="bg-dark-surface border-dark-elevated text-text-primary max-w-3xl">
           <DialogHeader>
             <DialogTitle>Mappa Böcker</DialogTitle>
@@ -1360,7 +1369,7 @@ export default function Admin() {
               Välj vilken version som ska vara huvudversionen för dessa böcker
             </DialogDescription>
           </DialogHeader>
-          {draggedBook && dropTargetBook && (
+          {draggedBook && dropTargetBook ? (
             <div className="space-y-6">
               <p className="text-text-secondary">
                 Du är på väg att mappa dessa böcker som samma bok. Välj vilken version som ska vara huvudversionen:
@@ -1484,6 +1493,10 @@ export default function Admin() {
                   Avbryt
                 </Button>
               </DialogFooter>
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <p className="text-text-secondary">Laddar bokarna...</p>
             </div>
           )}
         </DialogContent>
