@@ -365,7 +365,7 @@ export default function Admin() {
               display: flex;
               gap: 15px;
               align-items: flex-start;
-              min-height: 135mm;
+              min-height: 120mm;
               padding: 5px 0;
               border-bottom: 1px solid #ecf0f1;
             }
@@ -375,13 +375,13 @@ export default function Admin() {
             }
             
             .book-cover-section {
-              flex: 0 0 200px;
+              flex: 0 0 175px;
               text-align: center;
             }
             
             .book-cover {
-              width: 190px;
-              height: 285px;
+              width: 165px;
+              height: 245px;
               object-fit: cover;
               border-radius: 12px;
               box-shadow: 0 8px 25px rgba(0,0,0,0.15);
@@ -395,8 +395,8 @@ export default function Admin() {
             }
             
             .book-cover-placeholder {
-              width: 190px;
-              height: 285px;
+              width: 165px;
+              height: 245px;
               background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
               border-radius: 12px;
               display: flex;
@@ -498,7 +498,9 @@ export default function Admin() {
               .page { 
                 box-shadow: none; 
                 margin: 0;
+                padding: 12mm 15mm;
                 min-height: 297mm;
+                max-height: 297mm;
               }
               
               /* Force image printing */
