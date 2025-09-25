@@ -346,7 +346,7 @@ export default function SubmitReview() {
   };
 
   return (
-    <section className="py-4 md:py-20 bg-dark min-h-screen" data-testid="submit-review-page">
+    <section className="py-4 md:py-20 bg-dark-elevated min-h-screen" data-testid="submit-review-page">
       <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="text-center mb-6 md:mb-12">
           <h2 className="text-xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-4" data-testid="page-title">Lämna en Bokrecension</h2>
