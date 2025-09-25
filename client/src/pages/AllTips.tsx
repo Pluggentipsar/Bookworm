@@ -6,6 +6,7 @@ import BookCard from "@/components/BookCard";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import bakgrundImage from "@assets/bakgrund_svart_1755521874218.png";
 
 export default function AllTips() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -63,8 +64,14 @@ export default function AllTips() {
   };
 
   return (
-    <section className="py-8 md:py-20 bg-dark-elevated min-h-screen" data-testid="all-tips-page">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-8 md:py-20 min-h-screen relative" data-testid="all-tips-page">
+      {/* Background Image with Overlay */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${bakgrundImage})` }}
+      />
+      <div className="absolute inset-0 bg-black/70" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-8 md:mb-12">
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4" data-testid="page-title">Alla Boktips</h2>
           <p className="text-text-secondary text-base md:text-lg">Bläddra igenom alla våra elevrecensioner</p>

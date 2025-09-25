@@ -31,7 +31,7 @@ export default function Layout({ children }: LayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-dark-elevated text-text-primary">
+    <div className="min-h-screen text-text-primary">
       {/* Navigation */}
       <nav className="fixed top-0 w-full z-50 glassmorphism border-b border-gray-800/50" data-testid="main-navigation">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -204,7 +204,7 @@ export default function Layout({ children }: LayoutProps) {
       <main>{children}</main>
 
       {/* Footer */}
-      <footer className="bg-dark-elevated border-t border-gray-800 py-12" data-testid="main-footer">
+      <footer className="bg-dark border-t border-gray-800 py-12" data-testid="main-footer">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="flex items-center justify-center space-x-3 mb-4">
             <BookOpen className="text-accent-gold text-2xl" />

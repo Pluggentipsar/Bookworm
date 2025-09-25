@@ -14,6 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import StarRating from "@/components/StarRating";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import type { UploadResult } from "@uppy/core";
+import bakgrundImage from "@assets/bakgrund_svart_1755521874218.png";
 
 interface GoogleBook {
   id: string;
@@ -346,8 +347,14 @@ export default function SubmitReview() {
   };
 
   return (
-    <section className="py-4 md:py-20 bg-dark-elevated min-h-screen" data-testid="submit-review-page">
-      <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8">
+    <section className="py-4 md:py-20 min-h-screen relative" data-testid="submit-review-page">
+      {/* Background Image with Overlay */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${bakgrundImage})` }}
+      />
+      <div className="absolute inset-0 bg-black/70" />
+      <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-6 md:mb-12">
           <h2 className="text-xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-4" data-testid="page-title">Lämna en Bokrecension</h2>
           <p className="text-text-secondary text-sm md:text-lg">Dela dina tankar om en bok och inspirera andra att läsa</p>
