@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { type BookReview } from "@shared/schema";
 import StarRating from "./StarRating";
 import defaultBookCover from "@assets/af0189c9-432b-4432-ab33-5eb35259a83f_1758779596942.png";
+import bakgrundImage from "@assets/bakgrund_svart_1755521874218.png";
 
 interface GroupedBookReview {
   canonicalTitle: string;
@@ -159,8 +160,16 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
       )} 
       data-testid="book-carousel"
     >
-      {/* Minimal Background */}
+      {/* Background */}
       <div className="absolute inset-0 pointer-events-none">
+        {/* Fullscreen Background Image */}
+        {isFullscreen && (
+          <div 
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 transition-opacity duration-500"
+            style={{ backgroundImage: `url(${bakgrundImage})` }}
+          />
+        )}
+        
         <div className="absolute inset-0 bg-transparent" />
         <div 
           className={cn(
@@ -180,6 +189,18 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
           }}
         />
       </div>
+
+      {/* Fullscreen Brand Text */}
+      {isFullscreen && (
+        <div className="absolute top-6 left-6 z-50 text-white/90 transition-all duration-500">
+          <h1 className="text-xl md:text-2xl font-black leading-tight">
+            TTC-boktips
+          </h1>
+          <p className="text-sm md:text-base text-white/70 font-medium -mt-1">
+            Boktips som rullar
+          </p>
+        </div>
+      )}
 
       {/* Fullscreen Toggle Button */}
       <button
