@@ -353,40 +353,20 @@ export default function Admin() {
               page-break-after: avoid;
             }
             
-            .header {
-              text-align: center;
-              margin-bottom: 20px;
-              padding-bottom: 15px;
-              border-bottom: 3px solid #f39c12;
-            }
-            
-            .header h1 {
-              font-size: 24px;
-              font-weight: 700;
-              color: #2c3e50;
-              margin: 0 0 8px 0;
-              letter-spacing: -0.5px;
-            }
-            
-            .header .subtitle {
-              font-size: 12px;
-              color: #7f8c8d;
-              margin: 3px 0;
-            }
-            
             .reviews-container {
               flex: 1;
               display: flex;
               flex-direction: column;
-              gap: 25px;
+              gap: 30px;
+              padding-top: 10px;
             }
             
             .book-review-section {
               display: flex;
-              gap: 20px;
+              gap: 25px;
               align-items: flex-start;
-              min-height: 115mm;
-              padding: 15px 0;
+              min-height: 135mm;
+              padding: 20px 0;
               border-bottom: 1px solid #ecf0f1;
             }
             
@@ -395,16 +375,16 @@ export default function Admin() {
             }
             
             .book-cover-section {
-              flex: 0 0 140px;
+              flex: 0 0 180px;
               text-align: center;
             }
             
             .book-cover {
-              width: 130px;
-              height: 190px;
+              width: 170px;
+              height: 250px;
               object-fit: cover;
-              border-radius: 10px;
-              box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+              border-radius: 12px;
+              box-shadow: 0 8px 25px rgba(0,0,0,0.15);
               border: 1px solid #e1e8ed;
               -webkit-print-color-adjust: exact !important;
               color-adjust: exact !important;
@@ -415,19 +395,19 @@ export default function Admin() {
             }
             
             .book-cover-placeholder {
-              width: 130px;
-              height: 190px;
+              width: 170px;
+              height: 250px;
               background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-              border-radius: 10px;
+              border-radius: 12px;
               display: flex;
               align-items: center;
               justify-content: center;
               color: white;
-              font-size: 14px;
+              font-size: 16px;
               font-weight: 500;
               text-align: center;
-              padding: 15px;
-              box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+              padding: 20px;
+              box-shadow: 0 8px 25px rgba(0,0,0,0.15);
             }
             
             .book-info {
@@ -552,12 +532,6 @@ export default function Admin() {
         <body>
           ${reviewPairs.map((pair, pageIndex) => `
             <div class="page">
-              <div class="header">
-                <h1>TTC:s Boktips</h1>
-                <div class="subtitle">Utskrivet ${new Date().toLocaleDateString('sv-SE')}</div>
-                <div class="subtitle">Sida ${pageIndex + 1} av ${reviewPairs.length}</div>
-              </div>
-              
               <div class="reviews-container">
                 ${pair.map((review, reviewIndex) => {
                   if (!review) return '';
