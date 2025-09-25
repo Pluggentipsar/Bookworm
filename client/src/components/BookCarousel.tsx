@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize, Minimize } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type BookReview } from "@shared/schema";
 import StarRating from "./StarRating";
@@ -30,6 +30,8 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [previousIndex, setPreviousIndex] = useState(-1);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [carouselRef, setCarouselRef] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!isAutoPlaying || books.length <= 1 || isTransitioning) return;
@@ -46,6 +48,56 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
 
     return () => clearInterval(interval);
   }, [books.length, isAutoPlaying, isTransitioning]);
+
+  // Fullscreen change listener
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isFullscreen) {
+        exitFullscreen();
+      }
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFullscreen]);
+
+  // Fullscreen functions
+  const enterFullscreen = useCallback(async () => {
+    if (carouselRef && carouselRef.requestFullscreen) {
+      try {
+        await carouselRef.requestFullscreen();
+      } catch (error) {
+        console.log('Fullscreen request failed:', error);
+      }
+    }
+  }, [carouselRef]);
+
+  const exitFullscreen = useCallback(async () => {
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch (error) {
+        console.log('Exit fullscreen failed:', error);
+      }
+    }
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    if (isFullscreen) {
+      exitFullscreen();
+    } else {
+      enterFullscreen();
+    }
+  }, [isFullscreen, enterFullscreen, exitFullscreen]);
 
   const goToSlide = useCallback((index: number) => {
     if (index === currentIndex || isTransitioning) return;
@@ -97,14 +149,30 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
   const nextBook = books[(currentIndex + 1) % books.length];
 
   return (
-    <div className="relative w-full h-[65vh] sm:h-[75vh] md:h-[70vh] lg:h-[75vh] xl:h-[80vh] overflow-hidden bg-transparent" data-testid="book-carousel">
+    <div 
+      ref={setCarouselRef}
+      className={cn(
+        "relative w-full overflow-hidden bg-transparent transition-all duration-500",
+        isFullscreen 
+          ? "h-screen w-screen fixed inset-0 z-[9999] bg-[#0a0a0f]" 
+          : "h-[65vh] sm:h-[75vh] md:h-[70vh] lg:h-[75vh] xl:h-[80vh]"
+      )} 
+      data-testid="book-carousel"
+    >
       {/* Minimal Background */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-transparent" />
         <div 
-          className="absolute inset-0 opacity-30 mix-blend-screen"
+          className={cn(
+            "absolute inset-0 opacity-30 mix-blend-screen transition-all duration-500",
+            isFullscreen && "opacity-50"
+          )}
           style={{
-            background: `
+            background: isFullscreen ? `
+              radial-gradient(800px 600px at 50% 50%, rgba(124,92,255,0.15), transparent 80%),
+              radial-gradient(1600px 800px at 15% 10%, rgba(124,92,255,0.25), transparent 60%),
+              radial-gradient(1400px 1000px at 85% 80%, rgba(92,124,255,0.22), transparent 60%)
+            ` : `
               radial-gradient(600px 400px at 50% 50%, rgba(124,92,255,0.10), transparent 80%),
               radial-gradient(1200px 600px at 15% 10%, rgba(124,92,255,0.18), transparent 60%),
               radial-gradient(1000px 800px at 85% 80%, rgba(92,124,255,0.16), transparent 60%)
@@ -113,20 +181,55 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
         />
       </div>
 
+      {/* Fullscreen Toggle Button */}
+      <button
+        onClick={toggleFullscreen}
+        className={cn(
+          "absolute top-4 right-4 z-50 p-3 rounded-full backdrop-blur-lg border border-white/10 transition-all duration-300 hover:scale-110 hover:border-white/20",
+          "bg-black/40 hover:bg-black/60 text-white/80 hover:text-white group",
+          "focus:outline-none focus:ring-2 focus:ring-[#7c5cff]/50"
+        )}
+        data-testid="button-fullscreen"
+        aria-label={isFullscreen ? "Avsluta helskärm" : "Visa i helskärm"}
+      >
+        {isFullscreen ? (
+          <Minimize className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+        ) : (
+          <Maximize className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+        )}
+      </button>
+
       {/* Main Stage */}
-      <div className="relative w-full h-full flex items-center justify-center px-1 py-1 pb-16 md:px-0 md:py-2 md:pb-0" style={{ perspective: '1600px' }}>
+      <div 
+        className={cn(
+          "relative w-full h-full flex items-center justify-center transition-all duration-500",
+          isFullscreen 
+            ? "px-8 py-8 pb-20" 
+            : "px-1 py-1 pb-16 md:px-0 md:py-2 md:pb-0"
+        )} 
+        style={{ perspective: isFullscreen ? '2000px' : '1600px' }}
+      >
         
         {/* Ghost Previews (Side Covers) - Hidden on Mobile */}
         {books.length > 1 && (
           <>
             <div 
-              className="hidden md:block absolute left-4 top-1/2 -translate-y-1/2 z-10 w-32 h-44 rounded-lg overflow-hidden opacity-40 cursor-pointer transition-all duration-300 hover:opacity-60"
+              className={cn(
+                "hidden md:block absolute top-1/2 -translate-y-1/2 z-10 rounded-lg overflow-hidden opacity-40 cursor-pointer transition-all duration-500 hover:opacity-60",
+                isFullscreen 
+                  ? "left-12 w-40 h-56" 
+                  : "left-4 w-32 h-44"
+              )}
               onClick={() => goToPrevious()}
               style={{
                 filter: 'blur(0.6px) saturate(95%)',
-                boxShadow: '0 18px 60px rgba(0,0,0,0.55)',
+                boxShadow: isFullscreen 
+                  ? '0 24px 80px rgba(0,0,0,0.65)' 
+                  : '0 18px 60px rgba(0,0,0,0.55)',
                 border: '1px solid rgba(255,255,255,0.06)',
-                transform: 'translateY(-50%) rotateY(16deg) scale(0.88)'
+                transform: isFullscreen 
+                  ? 'translateY(-50%) rotateY(14deg) scale(0.92)' 
+                  : 'translateY(-50%) rotateY(16deg) scale(0.88)'
               }}
             >
               <img 
@@ -143,13 +246,22 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
             </div>
 
             <div 
-              className="hidden md:block absolute right-4 top-1/2 -translate-y-1/2 z-10 w-32 h-44 rounded-lg overflow-hidden opacity-40 cursor-pointer transition-all duration-300 hover:opacity-60"
+              className={cn(
+                "hidden md:block absolute top-1/2 -translate-y-1/2 z-10 rounded-lg overflow-hidden opacity-40 cursor-pointer transition-all duration-500 hover:opacity-60",
+                isFullscreen 
+                  ? "right-12 w-40 h-56" 
+                  : "right-4 w-32 h-44"
+              )}
               onClick={() => goToNext()}
               style={{
                 filter: 'blur(0.6px) saturate(95%)',
-                boxShadow: '0 18px 60px rgba(0,0,0,0.55)',
+                boxShadow: isFullscreen 
+                  ? '0 24px 80px rgba(0,0,0,0.65)' 
+                  : '0 18px 60px rgba(0,0,0,0.55)',
                 border: '1px solid rgba(255,255,255,0.06)',
-                transform: 'translateY(-50%) rotateY(-16deg) scale(0.88)'
+                transform: isFullscreen 
+                  ? 'translateY(-50%) rotateY(-14deg) scale(0.92)' 
+                  : 'translateY(-50%) rotateY(-16deg) scale(0.88)'
               }}
             >
               <img 
@@ -171,8 +283,11 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
         {currentBook && (
           <div 
             className={cn(
-              "relative mx-1 md:mx-16 my-0 md:my-4 max-w-5xl w-full bg-[#13131aee] backdrop-blur-lg rounded-[14px] md:rounded-[22px] border border-white/6 shadow-2xl transition-all duration-900 z-20",
-              "grid grid-cols-1 md:grid-cols-5 gap-2 md:gap-7 p-3 md:p-7",
+              "relative w-full bg-[#13131aee] backdrop-blur-lg border border-white/6 shadow-2xl transition-all duration-900 z-20",
+              "grid grid-cols-1 md:grid-cols-5 transition-all duration-500",
+              isFullscreen 
+                ? "mx-8 my-8 max-w-7xl gap-4 md:gap-12 p-6 md:p-12 rounded-[18px] md:rounded-[28px]" 
+                : "mx-1 md:mx-16 my-0 md:my-4 max-w-5xl gap-2 md:gap-7 p-3 md:p-7 rounded-[14px] md:rounded-[22px]",
               isTransitioning ? "opacity-0 scale-[0.98] blur-sm" : "opacity-100 scale-100 blur-0"
             )}
             style={{
@@ -187,9 +302,16 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
             {/* Book Cover */}
             <div className="col-span-1 md:col-span-2 relative mx-auto md:mx-0">
               <div 
-                className="relative rounded-[10px] md:rounded-[14px] overflow-hidden shadow-2xl aspect-[3/4.2] w-32 md:w-full max-w-sm"
+                className={cn(
+                  "relative overflow-hidden shadow-2xl aspect-[3/4.2] w-32 md:w-full transition-all duration-500",
+                  isFullscreen 
+                    ? "rounded-[12px] md:rounded-[18px] max-w-md" 
+                    : "rounded-[10px] md:rounded-[14px] max-w-sm"
+                )}
                 style={{
-                  boxShadow: '0 18px 50px rgba(0,0,0,0.6)',
+                  boxShadow: isFullscreen 
+                    ? '0 24px 70px rgba(0,0,0,0.7)' 
+                    : '0 18px 50px rgba(0,0,0,0.6)',
                   transformStyle: 'preserve-3d'
                 }}
               >
@@ -226,35 +348,78 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
             </div>
 
             {/* Book Info */}
-            <div className="col-span-1 md:col-span-3 flex flex-col justify-center gap-1 md:gap-4 text-center md:text-left" style={{ transformStyle: 'preserve-3d' }}>
+            <div 
+              className={cn(
+                "col-span-1 md:col-span-3 flex flex-col justify-center text-center md:text-left transition-all duration-500",
+                isFullscreen 
+                  ? "gap-2 md:gap-6" 
+                  : "gap-1 md:gap-4"
+              )} 
+              style={{ transformStyle: 'preserve-3d' }}
+            >
               
               {/* Badge */}
-              <div className="inline-flex items-center gap-1 md:gap-3 px-2 md:px-4 py-1 md:py-3 rounded-full bg-gradient-to-r from-white/7 to-white/2 border border-white/8 w-fit shadow-lg mx-auto md:mx-0">
-                <span className="text-sm md:text-xl">📚</span>
-                <span className="text-white font-medium text-xs md:text-base">Elevtips</span>
+              <div 
+                className={cn(
+                  "inline-flex items-center rounded-full bg-gradient-to-r from-white/7 to-white/2 border border-white/8 w-fit shadow-lg mx-auto md:mx-0 transition-all duration-500",
+                  isFullscreen 
+                    ? "gap-2 md:gap-4 px-3 md:px-6 py-2 md:py-4" 
+                    : "gap-1 md:gap-3 px-2 md:px-4 py-1 md:py-3"
+                )}
+              >
+                <span className={cn(
+                  "transition-all duration-500",
+                  isFullscreen ? "text-lg md:text-2xl" : "text-sm md:text-xl"
+                )}>📚</span>
+                <span className={cn(
+                  "text-white font-medium transition-all duration-500",
+                  isFullscreen ? "text-sm md:text-xl" : "text-xs md:text-base"
+                )}>Elevtips</span>
               </div>
 
               {/* Title */}
-              <h2 className="text-base md:text-3xl lg:text-4xl xl:text-5xl font-black leading-tight text-white mb-0">
+              <h2 className={cn(
+                "font-black leading-tight text-white mb-0 transition-all duration-500",
+                isFullscreen 
+                  ? "text-lg md:text-4xl lg:text-5xl xl:text-6xl" 
+                  : "text-base md:text-3xl lg:text-4xl xl:text-5xl"
+              )}>
                 {currentBook.canonicalTitle}
               </h2>
 
               {/* Author */}
-              <p className="text-sm md:text-lg lg:text-xl text-[#a7a7b0] -mt-1">av {currentBook.canonicalAuthor}</p>
+              <p className={cn(
+                "text-[#a7a7b0] -mt-1 transition-all duration-500",
+                isFullscreen 
+                  ? "text-base md:text-xl lg:text-2xl" 
+                  : "text-sm md:text-lg lg:text-xl"
+              )}>av {currentBook.canonicalAuthor}</p>
 
               {/* Rating & Review Count */}
-              <div className="flex items-center gap-1 md:gap-3 justify-center md:justify-start">
+              <div className={cn(
+                "flex items-center justify-center md:justify-start transition-all duration-500",
+                isFullscreen ? "gap-2 md:gap-4" : "gap-1 md:gap-3"
+              )}>
                 <StarRating 
                   rating={currentBook.averageRating} 
                   readonly 
                   size="sm"
-                  className="scale-90 md:scale-110"
+                  className={cn(
+                    "transition-all duration-500",
+                    isFullscreen ? "scale-100 md:scale-125" : "scale-90 md:scale-110"
+                  )}
                 />
-                <span className="text-sm md:text-lg font-bold text-[#ffd166]">
+                <span className={cn(
+                  "font-bold text-[#ffd166] transition-all duration-500",
+                  isFullscreen ? "text-base md:text-xl" : "text-sm md:text-lg"
+                )}>
                   {currentBook.averageRating}/5
                 </span>
                 {currentBook.totalReviews > 1 && (
-                  <span className="text-xs md:text-sm text-[#a7a7b0]">
+                  <span className={cn(
+                    "text-[#a7a7b0] transition-all duration-500",
+                    isFullscreen ? "text-sm md:text-base" : "text-xs md:text-sm"
+                  )}>
                     ({currentBook.totalReviews} recensioner)
                   </span>
                 )}
@@ -263,20 +428,28 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
               {/* Reviews - Show max 2 review texts with enhanced separation */}
               {currentBook.reviews.length > 0 && (
                 <div className={cn(
-                  "space-y-2 md:space-y-3",
-                  currentBook.totalReviews > 1 && "space-y-3 md:space-y-4"
+                  "transition-all duration-500",
+                  isFullscreen 
+                    ? "space-y-3 md:space-y-5" 
+                    : "space-y-2 md:space-y-3",
+                  currentBook.totalReviews > 1 && (isFullscreen ? "space-y-4 md:space-y-6" : "space-y-3 md:space-y-4")
                 )}>
-                  {currentBook.reviews.slice(0, 2).map((review, index) => (
+                  {currentBook.reviews.slice(0, isFullscreen ? 3 : 2).map((review, index) => (
                     <blockquote 
                       key={review.id}
                       className={cn(
-                        "text-sm md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium transition-all duration-300",
-                        "px-3 md:px-4 py-2 md:py-3 rounded-lg bg-white/[0.02] border border-white/[0.06] backdrop-blur-sm hover:bg-white/[0.04] hover:border-white/[0.1]",
+                        "text-[#f2f2f6] leading-relaxed font-medium transition-all duration-500",
+                        "rounded-lg bg-white/[0.02] border border-white/[0.06] backdrop-blur-sm hover:bg-white/[0.04] hover:border-white/[0.1]",
+                        isFullscreen 
+                          ? "text-base md:text-xl lg:text-2xl px-4 md:px-6 py-3 md:py-5" 
+                          : "text-sm md:text-lg lg:text-xl px-3 md:px-4 py-2 md:py-3",
                         currentBook.totalReviews > 1 && index === 1 && "mt-1"
                       )}
                       style={{
                         display: '-webkit-box',
-                        WebkitLineClamp: currentBook.totalReviews === 1 ? 4 : 3,
+                        WebkitLineClamp: isFullscreen 
+                          ? (currentBook.totalReviews === 1 ? 6 : 4) 
+                          : (currentBook.totalReviews === 1 ? 4 : 3),
                         WebkitBoxOrient: 'vertical',
                         overflow: 'hidden',
                         boxShadow: '0 2px 8px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)'
@@ -286,9 +459,14 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
                       "{review.reviewText}"
                     </blockquote>
                   ))}
-                  {currentBook.totalReviews > 2 && (
-                    <p className="text-xs md:text-sm text-[#a7a7b0] px-2 md:px-0 italic mt-2 md:mt-3">
-                      ...och {currentBook.totalReviews - 2} fler recensioner
+                  {currentBook.totalReviews > (isFullscreen ? 3 : 2) && (
+                    <p className={cn(
+                      "text-[#a7a7b0] px-2 md:px-0 italic transition-all duration-500",
+                      isFullscreen 
+                        ? "text-sm md:text-base mt-3 md:mt-4" 
+                        : "text-xs md:text-sm mt-2 md:mt-3"
+                    )}>
+                      ...och {currentBook.totalReviews - (isFullscreen ? 3 : 2)} fler recensioner
                     </p>
                   )}
                 </div>
@@ -299,7 +477,12 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
 
             {/* Progress Bar */}
             <div 
-              className="absolute left-2 md:left-6 right-2 md:right-6 bottom-2 md:bottom-5 h-1 bg-white/8 overflow-hidden rounded-full border border-white/6"
+              className={cn(
+                "absolute overflow-hidden rounded-full border border-white/6 transition-all duration-500",
+                isFullscreen 
+                  ? "left-6 md:left-12 right-6 md:right-12 bottom-6 md:bottom-8 h-2 bg-white/10" 
+                  : "left-2 md:left-6 right-2 md:right-6 bottom-2 md:bottom-5 h-1 bg-white/8"
+              )}
               aria-hidden="true"
             >
               <div 
@@ -307,7 +490,9 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
                 style={{
                   width: '0%',
                   animation: `progressBar 7s linear forwards`,
-                  boxShadow: '0 0 14px rgba(124,92,255,0.6)'
+                  boxShadow: isFullscreen 
+                    ? '0 0 18px rgba(124,92,255,0.8)' 
+                    : '0 0 14px rgba(124,92,255,0.6)'
                 }}
               />
             </div>
@@ -318,13 +503,19 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
 
 
       {/* Mobile Navigation Indicators */}
-      <div className="md:hidden absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-50 bg-black/60 backdrop-blur-sm px-3 py-2 rounded-full border border-white/10">
+      <div className={cn(
+        "md:hidden absolute left-1/2 -translate-x-1/2 flex gap-2 z-50 bg-black/60 backdrop-blur-sm rounded-full border border-white/10 transition-all duration-500",
+        isFullscreen 
+          ? "bottom-8 px-4 py-3" 
+          : "bottom-4 px-3 py-2"
+      )}>
         {books.map((_, index) => (
           <button
             key={index}
             onClick={() => goToSlide(index)}
             className={cn(
-              "w-4 h-4 rounded-full transition-all duration-300 touch-manipulation",
+              "rounded-full transition-all duration-300 touch-manipulation",
+              isFullscreen ? "w-5 h-5" : "w-4 h-4",
               index === currentIndex
                 ? "bg-accent-gold opacity-100 scale-125"
                 : "bg-white/40 opacity-60 hover:opacity-80 active:scale-110"
