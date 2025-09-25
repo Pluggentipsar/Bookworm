@@ -320,7 +320,7 @@ export default function Admin() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>TTC:s Boktips - Utskrift</title>
+          <title></title>
           <meta charset="utf-8">
           <style>
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
@@ -375,13 +375,13 @@ export default function Admin() {
             }
             
             .book-cover-section {
-              flex: 0 0 180px;
+              flex: 0 0 220px;
               text-align: center;
             }
             
             .book-cover {
-              width: 170px;
-              height: 250px;
+              width: 210px;
+              height: 310px;
               object-fit: cover;
               border-radius: 12px;
               box-shadow: 0 8px 25px rgba(0,0,0,0.15);
@@ -395,18 +395,18 @@ export default function Admin() {
             }
             
             .book-cover-placeholder {
-              width: 170px;
-              height: 250px;
+              width: 210px;
+              height: 310px;
               background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
               border-radius: 12px;
               display: flex;
               align-items: center;
               justify-content: center;
               color: white;
-              font-size: 16px;
+              font-size: 18px;
               font-weight: 500;
               text-align: center;
-              padding: 20px;
+              padding: 25px;
               box-shadow: 0 8px 25px rgba(0,0,0,0.15);
             }
             
@@ -482,15 +482,6 @@ export default function Admin() {
               color: #7f8c8d;
               margin-top: 10px;
               font-weight: 500;
-            }
-            
-            .footer {
-              margin-top: auto;
-              padding-top: 15px;
-              border-top: 1px solid #ecf0f1;
-              text-align: center;
-              color: #95a5a6;
-              font-size: 11px;
             }
             
             @media print {
@@ -576,10 +567,6 @@ export default function Admin() {
                     </div>
                   `;
                 }).join('')}
-              </div>
-              
-              <div class="footer">
-                TTC:s Boktips • Upptäck, dela och inspireras av läsning tillsammans
               </div>
             </div>
           `).join('')}
