@@ -15,6 +15,7 @@ import StarRating from "@/components/StarRating";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import type { UploadResult } from "@uppy/core";
 import bakgrundImage from "@assets/bakgrund_svart_1755521874218.png";
+import defaultBookCover from "@assets/af0189c9-432b-4432-ab33-5eb35259a83f_1758779596942.png";
 
 interface GoogleBook {
   id: string;
@@ -555,15 +556,11 @@ export default function SubmitReview() {
                         data-testid={`google-book-${book.id}`}
                       >
                         <div className="flex items-center space-x-2 md:space-x-3">
-                          {book.volumeInfo.imageLinks?.thumbnail ? (
-                            <img 
-                              src={book.volumeInfo.imageLinks.thumbnail} 
-                              alt="Bokframsida"
-                              className="w-10 md:w-12 h-14 md:h-16 object-cover rounded flex-shrink-0"
-                            />
-                          ) : (
-                            <div className="w-10 md:w-12 h-14 md:h-16 bg-dark-elevated rounded flex items-center justify-center text-xs flex-shrink-0">📚</div>
-                          )}
+                          <img 
+                            src={book.volumeInfo.imageLinks?.thumbnail || defaultBookCover} 
+                            alt="Bokframsida"
+                            className="w-10 md:w-12 h-14 md:h-16 object-cover rounded flex-shrink-0"
+                          />
                           <div className="min-w-0 flex-1">
                             <p className="font-medium text-xs md:text-sm truncate">{book.volumeInfo.title}</p>
                             {book.volumeInfo.authors && (

@@ -1,6 +1,7 @@
 import { type BookReview } from "@shared/schema";
 import StarRating from "./StarRating";
 import { cn } from "@/lib/utils";
+import defaultBookCover from "@assets/af0189c9-432b-4432-ab33-5eb35259a83f_1758779596942.png";
 
 interface BookCardProps {
   book: BookReview;
@@ -16,21 +17,12 @@ export default function BookCard({ book, className }: BookCardProps) {
       )}
       data-testid={`book-card-${book.id}`}
     >
-      {book.coverImagePath ? (
-        <img
-          src={book.coverImagePath}
-          alt={`Omslag för ${book.title}`}
-          className="w-full h-64 object-cover rounded-lg mb-4"
-          data-testid="book-cover-image"
-        />
-      ) : (
-        <div className="w-full h-64 bg-dark rounded-lg mb-4 flex items-center justify-center" data-testid="book-cover-placeholder">
-          <div className="text-center p-4">
-            <h4 className="font-semibold text-sm mb-2">{book.title}</h4>
-            <p className="text-text-secondary text-xs">{book.author}</p>
-          </div>
-        </div>
-      )}
+      <img
+        src={book.coverImagePath || defaultBookCover}
+        alt={`Omslag för ${book.title}`}
+        className="w-full h-64 object-cover rounded-lg mb-4"
+        data-testid="book-cover-image"
+      />
       
       <h3 className="text-lg font-semibold mb-2" data-testid="book-title">{book.title}</h3>
       <p className="text-text-secondary text-sm mb-3" data-testid="book-author">Av {book.author}</p>

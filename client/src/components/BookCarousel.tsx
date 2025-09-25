@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type BookReview } from "@shared/schema";
 import StarRating from "./StarRating";
+import defaultBookCover from "@assets/af0189c9-432b-4432-ab33-5eb35259a83f_1758779596942.png";
 
 interface GroupedBookReview {
   canonicalTitle: string;
@@ -128,17 +129,11 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
                 transform: 'translateY(-50%) rotateY(16deg) scale(0.88)'
               }}
             >
-              {prevBook.coverImagePath ? (
-                <img 
-                  src={prevBook.coverImagePath} 
-                  alt="Föregående bok"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-dark-surface to-dark-elevated flex items-center justify-center">
-                  <span className="text-2xl opacity-50">📚</span>
-                </div>
-              )}
+              <img 
+                src={prevBook.coverImagePath || defaultBookCover} 
+                alt="Föregående bok"
+                className="w-full h-full object-cover"
+              />
               <div 
                 className="absolute inset-0 pointer-events-none"
                 style={{
@@ -157,17 +152,11 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
                 transform: 'translateY(-50%) rotateY(-16deg) scale(0.88)'
               }}
             >
-              {nextBook.coverImagePath ? (
-                <img 
-                  src={nextBook.coverImagePath} 
-                  alt="Nästa bok"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-dark-surface to-dark-elevated flex items-center justify-center">
-                  <span className="text-2xl opacity-50">📚</span>
-                </div>
-              )}
+              <img 
+                src={nextBook.coverImagePath || defaultBookCover} 
+                alt="Nästa bok"
+                className="w-full h-full object-cover"
+              />
               <div 
                 className="absolute inset-0 pointer-events-none"
                 style={{
@@ -217,24 +206,14 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
                   }}
                 />
                 
-                {currentBook.coverImagePath ? (
-                  <img
-                    src={currentBook.coverImagePath}
-                    alt={`Omslag för ${currentBook.canonicalTitle}`}
-                    className="w-full h-full object-cover transform-gpu"
-                    style={{
-                      animation: 'kenBurns 14s ease-in-out alternate infinite'
-                    }}
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-dark-surface to-dark-elevated flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="text-4xl md:text-6xl mb-2 md:mb-4 opacity-50">📚</div>
-                      <h4 className="font-bold text-sm md:text-lg mb-1 md:mb-2 px-2">{currentBook.canonicalTitle}</h4>
-                      <p className="text-text-secondary text-xs md:text-sm px-2">{currentBook.canonicalAuthor}</p>
-                    </div>
-                  </div>
-                )}
+                <img
+                  src={currentBook.coverImagePath || defaultBookCover}
+                  alt={`Omslag för ${currentBook.canonicalTitle}`}
+                  className="w-full h-full object-cover transform-gpu"
+                  style={{
+                    animation: 'kenBurns 14s ease-in-out alternate infinite'
+                  }}
+                />
                 
                 {/* Vignette Overlay */}
                 <div 

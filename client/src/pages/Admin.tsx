@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import StarRating from "@/components/StarRating";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import type { UploadResult } from "@uppy/core";
+import defaultBookCover from "@assets/af0189c9-432b-4432-ab33-5eb35259a83f_1758779596942.png";
 
 interface BookStat {
   title: string;
@@ -683,15 +684,11 @@ export default function Admin() {
                         <TableRow key={review.id} className="hover:bg-dark-elevated" data-testid={`review-row-${review.id}`}>
                           <TableCell>
                             <div className="flex items-center space-x-3">
-                              {review.coverImagePath ? (
-                                <img
-                                  src={review.coverImagePath}
-                                  alt="Bokframsida"
-                                  className="w-8 h-12 object-cover rounded"
-                                />
-                              ) : (
-                                <div className="w-8 h-12 bg-dark rounded flex items-center justify-center text-xs">📚</div>
-                              )}
+                              <img
+                                src={review.coverImagePath || defaultBookCover}
+                                alt="Bokframsida"
+                                className="w-8 h-12 object-cover rounded"
+                              />
                               <span className="font-medium">{review.title}</span>
                             </div>
                           </TableCell>
@@ -751,15 +748,11 @@ export default function Admin() {
                         data-testid={`book-stat-${index}`}
                       >
                         <div className="flex items-start space-x-4">
-                          {bookStat.coverImagePath ? (
-                            <img
-                              src={bookStat.coverImagePath}
-                              alt="Bokframsida"
-                              className="w-16 h-24 object-cover rounded flex-shrink-0"
-                            />
-                          ) : (
-                            <div className="w-16 h-24 bg-dark-elevated rounded flex items-center justify-center text-xs flex-shrink-0">📚</div>
-                          )}
+                          <img
+                            src={bookStat.coverImagePath || defaultBookCover}
+                            alt="Bokframsida"
+                            className="w-16 h-24 object-cover rounded flex-shrink-0"
+                          />
                           
                           <div className="flex-1 min-w-0">
                             <h4 className="font-semibold text-lg mb-1">{bookStat.title}</h4>
@@ -915,18 +908,12 @@ export default function Admin() {
                         data-testid={`draggable-book-${book.title.replace(/\s+/g, '-')}`}
                       >
                         <div className="text-center">
-                          {book.coverImagePath ? (
-                            <img
-                              src={book.coverImagePath}
-                              alt={`Omslag för ${book.title}`}
-                              className="w-full h-32 object-cover rounded mb-3"
-                              draggable={false}
-                            />
-                          ) : (
-                            <div className="w-full h-32 bg-dark-elevated rounded mb-3 flex items-center justify-center text-2xl">
-                              📚
-                            </div>
-                          )}
+                          <img
+                            src={book.coverImagePath || defaultBookCover}
+                            alt={`Omslag för ${book.title}`}
+                            className="w-full h-32 object-cover rounded mb-3"
+                            draggable={false}
+                          />
                           <h5 className="font-semibold text-sm mb-1 line-clamp-2">{book.title}</h5>
                           <p className="text-text-secondary text-xs mb-2">av {book.author}</p>
                           {book.reviewCount > 1 && (
