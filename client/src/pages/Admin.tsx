@@ -363,10 +363,10 @@ export default function Admin() {
             
             .book-review-section {
               display: flex;
-              gap: 20px;
+              gap: 15px;
               align-items: flex-start;
-              min-height: 125mm;
-              padding: 10px 0;
+              min-height: 135mm;
+              padding: 5px 0;
               border-bottom: 1px solid #ecf0f1;
             }
             
@@ -375,13 +375,13 @@ export default function Admin() {
             }
             
             .book-cover-section {
-              flex: 0 0 190px;
+              flex: 0 0 200px;
               text-align: center;
             }
             
             .book-cover {
-              width: 180px;
-              height: 270px;
+              width: 190px;
+              height: 285px;
               object-fit: cover;
               border-radius: 12px;
               box-shadow: 0 8px 25px rgba(0,0,0,0.15);
@@ -395,15 +395,15 @@ export default function Admin() {
             }
             
             .book-cover-placeholder {
-              width: 180px;
-              height: 270px;
+              width: 190px;
+              height: 285px;
               background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
               border-radius: 12px;
               display: flex;
               align-items: center;
               justify-content: center;
               color: white;
-              font-size: 16px;
+              font-size: 17px;
               font-weight: 500;
               text-align: center;
               padding: 20px;
@@ -484,8 +484,17 @@ export default function Admin() {
               font-weight: 500;
             }
             
+            @page {
+              margin: 0;
+              size: A4;
+            }
+            
             @media print {
-              body { -webkit-print-color-adjust: exact !important; }
+              body { 
+                -webkit-print-color-adjust: exact !important; 
+                margin: 0;
+                padding: 0;
+              }
               .page { 
                 box-shadow: none; 
                 margin: 0;
