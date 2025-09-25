@@ -87,6 +87,9 @@ export default function Admin() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/reviews"] });
       queryClient.invalidateQueries({ queryKey: ["/api/reviews/pending"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/reviews/featured"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/reviews/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/books/featured"] });
     },
   });
 
