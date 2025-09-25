@@ -271,9 +271,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
                       key={review.id}
                       className={cn(
                         "text-sm md:text-lg lg:text-xl text-[#f2f2f6] leading-relaxed font-medium transition-all duration-300",
-                        currentBook.totalReviews === 1 
-                          ? "px-2 md:px-0" 
-                          : "px-3 md:px-4 py-2 md:py-3 rounded-lg bg-white/[0.02] border border-white/[0.06] backdrop-blur-sm hover:bg-white/[0.04] hover:border-white/[0.1]",
+                        "px-3 md:px-4 py-2 md:py-3 rounded-lg bg-white/[0.02] border border-white/[0.06] backdrop-blur-sm hover:bg-white/[0.04] hover:border-white/[0.1]",
                         currentBook.totalReviews > 1 && index === 1 && "mt-1"
                       )}
                       style={{
@@ -281,9 +279,7 @@ const BookCarousel = forwardRef<BookCarouselRef, BookCarouselProps>(({ books }, 
                         WebkitLineClamp: currentBook.totalReviews === 1 ? 4 : 3,
                         WebkitBoxOrient: 'vertical',
                         overflow: 'hidden',
-                        ...(currentBook.totalReviews > 1 && {
-                          boxShadow: '0 2px 8px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)'
-                        })
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)'
                       }}
                       data-testid={`book-review-${index}`}
                     >
