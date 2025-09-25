@@ -616,7 +616,7 @@ export default function Admin() {
             </TabsTrigger>
             <TabsTrigger value="stats" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark text-xs md:text-sm p-2 md:p-3">
               <BarChart3 className="mr-1 h-3 w-3 md:h-4 md:w-4" />
-              <span className="hidden sm:inline">Bokstatistik</span>
+              <span className="hidden sm:inline">Redigera bokrecension</span>
               <span className="sm:hidden">Statistik</span>
             </TabsTrigger>
             <TabsTrigger value="carousel" className="data-[state=active]:bg-accent-gold data-[state=active]:text-dark text-xs md:text-sm p-2 md:p-3">
