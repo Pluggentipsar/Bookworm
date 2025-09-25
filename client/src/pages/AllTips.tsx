@@ -21,7 +21,6 @@ export default function AllTips() {
   const [ratingFilters, setRatingFilters] = useState<number[]>([]);
   const [genreFilters, setGenreFilters] = useState<string[]>([]);
   const [authorFilters, setAuthorFilters] = useState<string[]>([]);
-  const [reviewerFilters, setReviewerFilters] = useState<string[]>([]);
 
   const { data: allBooks = [], isLoading } = useQuery<BookReview[]>({
     queryKey: ["/api/reviews"],
@@ -53,13 +52,6 @@ export default function AllTips() {
     return authors;
   }, [allBooks]);
 
-  const uniqueReviewers = useMemo(() => {
-    const reviewers = allBooks
-      .map(book => book.reviewerName)
-      .filter((reviewer, index, arr) => arr.indexOf(reviewer) === index)
-      .sort();
-    return reviewers;
-  }, [allBooks]);
 
   // Apply filters
   const filteredBooks = useMemo(() => {
@@ -80,13 +72,8 @@ export default function AllTips() {
       filtered = filtered.filter(book => authorFilters.includes(book.author));
     }
 
-    // Reviewer filter
-    if (reviewerFilters.length > 0) {
-      filtered = filtered.filter(book => reviewerFilters.includes(book.reviewerName));
-    }
-
     return filtered;
-  }, [booksToDisplay, ratingFilters, genreFilters, authorFilters, reviewerFilters]);
+  }, [booksToDisplay, ratingFilters, genreFilters, authorFilters]);
 
   // Sort books
   const sortedBooks = [...filteredBooks].sort((a, b) => {
@@ -153,24 +140,14 @@ export default function AllTips() {
     setCurrentPage(1);
   };
 
-  const handleReviewerFilter = (reviewer: string, checked: boolean) => {
-    if (checked) {
-      setReviewerFilters(prev => [...prev, reviewer]);
-    } else {
-      setReviewerFilters(prev => prev.filter(r => r !== reviewer));
-    }
-    setCurrentPage(1);
-  };
-
   const clearAllFilters = () => {
     setRatingFilters([]);
     setGenreFilters([]);
     setAuthorFilters([]);
-    setReviewerFilters([]);
     setCurrentPage(1);
   };
 
-  const hasActiveFilters = ratingFilters.length > 0 || genreFilters.length > 0 || authorFilters.length > 0 || reviewerFilters.length > 0;
+  const hasActiveFilters = ratingFilters.length > 0 || genreFilters.length > 0 || authorFilters.length > 0;
 
   return (
     <section className="py-8 md:py-20 min-h-screen relative" data-testid="all-tips-page">
@@ -239,7 +216,7 @@ export default function AllTips() {
                 Filtrera
                 {hasActiveFilters && (
                   <span className="ml-2 px-2 py-1 text-xs bg-accent-gold text-dark rounded-full">
-                    {ratingFilters.length + genreFilters.length + authorFilters.length + reviewerFilters.length}
+                    {ratingFilters.length + genreFilters.length + authorFilters.length}
                   </span>
                 )}
               </Button>
@@ -266,7 +243,7 @@ export default function AllTips() {
                   )}
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Rating Filter */}
                   <div className="space-y-2">
                     <h4 className="text-sm font-medium text-text-primary">Betyg</h4>
@@ -332,28 +309,6 @@ export default function AllTips() {
                     </div>
                   </div>
 
-                  {/* Reviewer Filter */}
-                  <div className="space-y-2">
-                    <h4 className="text-sm font-medium text-text-primary">Recensent</h4>
-                    <div className="space-y-2 max-h-32 overflow-y-auto">
-                      {uniqueReviewers.slice(0, 10).map((reviewer) => (
-                        <div key={reviewer} className="flex items-center space-x-2">
-                          <Checkbox
-                            id={`reviewer-${reviewer}`}
-                            checked={reviewerFilters.includes(reviewer)}
-                            onCheckedChange={(checked) => handleReviewerFilter(reviewer, checked as boolean)}
-                            data-testid={`reviewer-filter-${reviewer}`}
-                          />
-                          <label htmlFor={`reviewer-${reviewer}`} className="text-sm text-text-secondary cursor-pointer truncate">
-                            {reviewer}
-                          </label>
-                        </div>
-                      ))}
-                      {uniqueReviewers.length > 10 && (
-                        <p className="text-xs text-text-muted italic">...och {uniqueReviewers.length - 10} fler</p>
-                      )}
-                    </div>
-                  </div>
                 </div>
               </div>
             </CollapsibleContent>
